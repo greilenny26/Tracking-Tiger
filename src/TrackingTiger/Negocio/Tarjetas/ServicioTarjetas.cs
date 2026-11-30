@@ -111,7 +111,7 @@ public sealed class ServicioTarjetas
         }
 
         var ahora = _reloj.AhoraUtc;
-        var nombreComercio = comercio.Trim();
+        var nombreComercio = NormalizarComercio(comercio);
         Transaccion transaccion;
         string mensaje;
 
@@ -259,6 +259,11 @@ public sealed class ServicioTarjetas
             $"La tarjeta {tarjeta.Id} ({tarjeta.NumeroEnmascarado}) pasó a BloqueoSuave por una ráfaga de " +
             "declinaciones. Trabajaste con ella en los últimos 2 días: contacta al cliente.");
     }
+
+    // H-04 (RF-REP-02): un comercio es el mismo aunque se escriba con otras mayúsculas o con espacios de más. Se guarda
+    // en mayúsculas y con un solo espacio entre palabras, como en un estado de cuenta, así el reporte lo agrupa en una fila.
+    private static string NormalizarComercio(string comercio) =>
+        string.Join(' ', comercio.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
     private Task<Tarjeta?> BuscarAsync(int tarjetaId) =>
         _contexto.Set<Tarjeta>().SingleOrDefaultAsync(t => t.Id == tarjetaId);

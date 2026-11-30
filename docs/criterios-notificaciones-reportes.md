@@ -79,10 +79,14 @@ Las fechas `desde` y `hasta` son opcionales, con formato `yyyy-MM-dd`, en UTC y 
 Por comercio: transacciones, declinadas, porcentaje de declinación, monto declinado y monto aprobado
 (en DOP), ordenado por monto declinado de mayor a menor.
 
+**Mismo comercio (H-04):** dos nombres son el mismo comercio si solo cambian las mayúsculas o los espacios. El nombre
+se guarda en mayúsculas y con un solo espacio entre palabras al registrar la transacción.
+
 | N.º | RF | Dado | Cuando | Entonces |
 |---|---|---|---|---|
 | R-01 | RF-REP-01, 03 | Tres solicitudes Pendientes y una Rechazada creadas el mismo día | un Administrador pide el reporte | recibe dos filas (totales 3 y 1), no cuatro registros |
 | R-02 | RF-REP-02, 03 | En el comercio A: dos compras declinadas (100 y 200) y una aprobada (50) | un Administrador pide el reporte | A aparece en una sola fila: 3 transacciones, 2 declinadas, 66.67 %, 300 declinado, 50 aprobado |
+| R-02a | RF-REP-02 | Compras en «Tienda Uno», «tienda uno» y «TIENDA  UNO» (H-04) | se pide el reporte de comercios | aparece una sola fila, «TIENDA UNO», con las tres transacciones |
 | R-03 | RF-REP-02 | Dos comercios con montos declinados distintos | se pide el reporte | aparece primero el de mayor monto declinado |
 | R-04 | RF-REP-04 | Solicitudes de dos usuarios Estándar | uno de ellos pide el reporte del Core | los totales cuentan solo las suyas, aunque agregue otros parámetros a la petición |
 | R-05 | RF-REP-04 | Un usuario Estándar | pide el reporte de comercios | responde 403 |

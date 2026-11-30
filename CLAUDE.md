@@ -53,6 +53,8 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
   de la solicitud en su estado y en su consumo; las dos cosas son tokens de concurrencia).
 - Una regla de unicidad («solo una pendiente») la garantiza la base con un índice único, no solo una consulta
   previa (H-03). Toda migración nueva que agregue un índice único resuelve antes los datos que lo violarían.
+- Todo texto por el que se agrupa un reporte se normaliza al guardarlo (H-04: el comercio va en mayúsculas y
+  con un solo espacio). Un criterio que diga «una sola fila» define antes cuándo dos valores son el mismo.
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**
