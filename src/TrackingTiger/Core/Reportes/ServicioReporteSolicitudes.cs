@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
 namespace Tracking_Tiger.Core.Reportes;

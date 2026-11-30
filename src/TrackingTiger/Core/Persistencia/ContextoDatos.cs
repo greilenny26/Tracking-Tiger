@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Tracking_Tiger.Core.Auditoria;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo;
 using Tracking_Tiger.Core.Documentos;
 using Tracking_Tiger.Core.Notificaciones;

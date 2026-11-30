@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.Permisos;
 
 namespace TrackingTiger.Pruebas.Notificaciones;

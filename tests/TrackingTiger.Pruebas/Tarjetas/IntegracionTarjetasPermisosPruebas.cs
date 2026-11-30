@@ -1,7 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Comun;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Permisos;
 using Tracking_Tiger.Core.Persistencia;
 using Tracking_Tiger.Negocio.Tarjetas;

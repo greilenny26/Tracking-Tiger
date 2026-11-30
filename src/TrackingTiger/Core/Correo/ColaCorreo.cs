@@ -1,5 +1,5 @@
 using Tracking_Tiger.Core.Comun;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
 namespace Tracking_Tiger.Core.Correo;

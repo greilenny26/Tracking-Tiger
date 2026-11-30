@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Api;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 
 namespace Tracking_Tiger.Core.Correo;
 

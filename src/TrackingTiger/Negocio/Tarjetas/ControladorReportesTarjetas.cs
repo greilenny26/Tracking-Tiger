@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Tracking_Tiger.Core.ControlAcceso;
+using Tracking_Tiger.Core.ControlAcceso.Api;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.Reportes;
 
 namespace Tracking_Tiger.Negocio.Tarjetas;
