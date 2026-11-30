@@ -32,6 +32,7 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | N.º | RF | Dado | Cuando | Entonces |
 |---|---|---|---|---|
 | N-01 | RF-NOT-01 | Dos Administradores activos, uno desactivado y dos Estándar | un Estándar crea una solicitud de permiso | cada Administrador activo tiene una notificación nueva sin leer; el desactivado y los Estándar, ninguna |
+| N-01a | RF-NOT-01 | Ningún Administrador activo (caso agregado en la Asignación 3) | un Estándar crea una solicitud de permiso | la solicitud se crea; no se crea ninguna notificación ni correo |
 | N-02 | RF-NOT-01 | Una solicitud que se rechaza al crearla (permiso no válido o ya pendiente) | se intenta crear | no se crea ninguna notificación ni correo |
 | N-02a | RF-NOT-01 | Ninguna solicitud pendiente (H-03) | el mismo usuario envía la misma solicitud dos veces al mismo tiempo | se crea una sola; la otra responde 409; cada Administrador recibe una sola notificación |
 | N-03 | RF-NOT-02 | Una solicitud Pendiente | un Administrador la aprueba | solo el solicitante recibe una notificación nueva cuyo mensaje dice que fue aprobada |
