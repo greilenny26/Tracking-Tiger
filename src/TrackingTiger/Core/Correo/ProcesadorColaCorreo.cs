@@ -9,7 +9,7 @@ namespace Tracking_Tiger.Core.Correo;
 // cada fila se vuelve a consultar justo antes de enviarla y se guarda como Enviado apenas sale.
 // Cada intento de entrega suma uno a Intentos. Un correo que falla queda Pendiente hasta MaximoIntentos y
 // entonces pasa a Fallido, con su último error (RF-NOT-10). Si no se puede ni conectar, cuenta como un
-// intento de cada pendiente. Si falta configuración no se intenta nada y no se suma ningún intento.
+// intento de cada pendiente. Si falta configuración, o es inválida (H-05), no se suma ningún intento.
 public sealed class ProcesadorColaCorreo
 {
     // RF-NOT-10: declarado también en el README.
@@ -59,6 +59,11 @@ public sealed class ProcesadorColaCorreo
         {
             sesion = await _enviador.AbrirSesionAsync(configuracion.Configuracion!);
         }
+        catch (ErrorEnvioCorreo error) when (error.EsDeConfiguracion)
+        {
+            // H-05: igual que si faltara una variable. El correo no tiene la culpa: no se suma ningún intento.
+            return ResultadoProcesarCola.Error(error.Message);
+        }
         catch (ErrorEnvioCorreo error)
         {
             avisos.Add(error.Message);
@@ -84,6 +89,12 @@ public sealed class ProcesadorColaCorreo
                 try
                 {
                     await sesion.EnviarAsync(correo);
+                }
+                catch (ErrorEnvioCorreo error) when (error.EsDeConfiguracion)
+                {
+                    // H-05: al reconectar el servidor rechazó la configuración; este correo y los demás siguen igual.
+                    avisos.Add($"{error.Message} Se detuvo el envío; los correos restantes quedan pendientes.");
+                    break;
                 }
                 catch (ErrorEnvioCorreo error)
                 {

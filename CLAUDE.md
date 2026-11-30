@@ -55,6 +55,8 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
   previa (H-03). Toda migración nueva que agregue un índice único resuelve antes los datos que lo violarían.
 - Todo texto por el que se agrupa un reporte se normaliza al guardarlo (H-04: el comercio va en mayúsculas y
   con un solo espacio). Un criterio que diga «una sola fila» define antes cuándo dos valores son el mismo.
+- Un error de configuración SMTP (variable faltante o mal escrita, credenciales rechazadas) no gasta intentos
+  de los correos (H-05): se marca con `ErrorEnvioCorreo.EsDeConfiguracion`. Solo un fallo del envío los gasta.
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**

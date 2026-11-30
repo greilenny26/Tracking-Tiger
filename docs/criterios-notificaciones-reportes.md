@@ -63,6 +63,7 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | C-03 | RF-NOT-10 | Un correo Pendiente y el servidor apagado | se ejecuta el procesador 1 vez, y luego 2 veces | tras la primera sigue Pendiente con 1 intento; tras la segunda, con 2 intentos; tras la tercera queda Fallido con 3 intentos y el último error |
 | C-04 | RF-NOT-10 | Un correo Fallido | se ejecuta el procesador con el servidor encendido | no se envía y sus intentos siguen en 3 |
 | C-05 | RF-NOT-10 | Faltan variables SMTP obligatorias | se ejecuta el procesador | informa el problema y no suma intentos |
+| C-05a | RF-NOT-10 | Un correo Pendiente y `SMTP_REMITENTE` mal escrito, o el servidor rechaza usuario y clave (H-05) | se ejecuta el procesador 3 veces | informa el problema de configuración; el correo sigue Pendiente con 0 intentos |
 | C-06 | RF-NOT-11 | Correos en los tres estados | un Administrador consulta `GET /api/correos` | ve de cada uno destinatario, asunto, estado, intentos, fecha de creación, fecha de envío y último error; `?estado=Fallido` devuelve solo los fallidos; un estado no válido responde 400 |
 | C-07 | RF-NOT-11 | La misma cola | se consulta | la respuesta no incluye el cuerpo del correo (lleva enlaces y códigos) |
 | C-08 | RF-NOT-11 | Un usuario Estándar | consulta `GET /api/correos` | responde 403 |
