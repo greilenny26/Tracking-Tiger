@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Correo.Dominio;
 
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Api;
 
 // Endpoint de la cola de correos (RF-NOT-11). Solo el Administrador (ver CatalogoOperaciones).
 [ApiController]

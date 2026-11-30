@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Dominio;
 
 // Correo registrado para que un proceso aparte lo envíe (RF-NOT-08).
 // Todas las fechas están en UTC.

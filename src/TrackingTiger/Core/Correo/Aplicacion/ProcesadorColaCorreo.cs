@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Comun;
+using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Proceso independiente que envía los correos pendientes (RF-NOT-09).
 // Corre fuera del flujo que creó cada correo. Ejecutarlo dos veces no duplica envíos (RF-NOT-12):

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Consulta de la cola (RF-NOT-11). No devuelve el cuerpo: lleva enlaces de activación y códigos de recuperación.
 public sealed class ServicioConsultaCorreos

@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Resultado de una ejecución del procesador de la cola, con los mensajes listos para mostrar.
 // Avisos: un mensaje por cada correo que no se pudo enviar. Mensaje: el resumen final.

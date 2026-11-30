@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Datos de conexión al servidor SMTP, leídos de variables de entorno (RF-NOT-13, RD-10).
 // No se leen al iniciar la aplicación: solo cuando el enviador los pide con Leer(),

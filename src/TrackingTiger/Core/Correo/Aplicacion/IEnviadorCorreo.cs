@@ -1,4 +1,6 @@
-namespace Tracking_Tiger.Core.Correo;
+using Tracking_Tiger.Core.Correo.Dominio;
+
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Envía correos a un servidor real. Abre una sesión por lote para no conectarse una vez por correo.
 // Los fallos se informan siempre como ErrorEnvioCorreo.

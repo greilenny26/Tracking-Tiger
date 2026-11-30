@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Resultado de intentar encolar un correo. Una entrada inválida se rechaza
 // de forma controlada con un mensaje comprensible, sin lanzar excepciones (RD-07, RD-08).

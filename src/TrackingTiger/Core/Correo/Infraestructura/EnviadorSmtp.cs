@@ -2,8 +2,10 @@ using System.Net.Sockets;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Correo.Dominio;
 
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Infraestructura;
 
 // Implementación de IEnviadorCorreo con MailKit. Se conecta con STARTTLS.
 // Es el único lugar del proyecto que habla con el servidor SMTP.

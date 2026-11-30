@@ -1,8 +1,9 @@
 using Tracking_Tiger.Core.Comun;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Registra correos en CorreoEnCola con estado Pendiente (RF-NOT-08).
 // EncolarAsync guarda de inmediato; Agregar deja el correo en la transacción de quien llama.

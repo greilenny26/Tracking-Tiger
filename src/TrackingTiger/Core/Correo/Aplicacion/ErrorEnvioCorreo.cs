@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Error al conectar o enviar, con un mensaje en español apto para mostrar.
 // El mensaje nunca incluye credenciales, respuestas del servidor ni detalles internos (RD-08).

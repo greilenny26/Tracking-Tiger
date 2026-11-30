@@ -1,4 +1,7 @@
-namespace Tracking_Tiger.Core.Correo;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Correo.Dominio;
+
+namespace Tracking_Tiger.Core.Correo.Infraestructura;
 
 // Modo de prueba (SMTP_HOST=consola): en lugar de enviar el correo, lo escribe en la salida del proceso, para
 // probar el proyecto sin un servidor SMTP. Se ven los enlaces de activación y los códigos de recuperación,

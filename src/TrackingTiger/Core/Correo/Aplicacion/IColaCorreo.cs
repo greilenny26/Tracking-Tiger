@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Correo;
+namespace Tracking_Tiger.Core.Correo.Aplicacion;
 
 // Cola de correos salientes (RF-NOT-08). Encolar solo registra el correo;
 // nunca contacta al servidor SMTP. El envío lo hace un proceso aparte.
