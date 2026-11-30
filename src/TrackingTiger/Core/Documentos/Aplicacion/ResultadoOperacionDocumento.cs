@@ -1,4 +1,6 @@
-namespace Tracking_Tiger.Core.Documentos;
+using Tracking_Tiger.Core.Documentos.Dominio;
+
+namespace Tracking_Tiger.Core.Documentos.Aplicacion;
 
 public enum EstadoOperacionDocumento
 {

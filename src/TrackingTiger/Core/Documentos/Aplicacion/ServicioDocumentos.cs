@@ -2,9 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Auditoria;
 using Tracking_Tiger.Core.Comun;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Core.Documentos.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Documentos;
+namespace Tracking_Tiger.Core.Documentos.Aplicacion;
 
 // Lógica del Manejador de documentos (RD-02). CatalogoOperaciones exige sesión en todas sus operaciones; el id del
 // usuario llega siempre de la sesión del servidor. Quién puede ver, descargar o eliminar cada documento se decide

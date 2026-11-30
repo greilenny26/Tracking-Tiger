@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Tracking_Tiger.Core.Documentos.Aplicacion;
 
-namespace Tracking_Tiger.Core.Documentos;
+namespace Tracking_Tiger.Core.Documentos.Infraestructura;
 
 // Implementación de IAlmacenDocumentos con el Filer de SeaweedFS (API HTTP). Es el único lugar del proyecto que
 // habla con SeaweedFS. En la composición, SeaweedFS guarda los archivos en un volumen con nombre (RF-DOC-05).

@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Documentos;
+namespace Tracking_Tiger.Core.Documentos.Aplicacion;
 
 // Dónde se guarda el contenido de los documentos (RF-DOC-05). El servicio no sabe si es SeaweedFS u otra cosa.
 // Si el almacén falla, la implementación lanza ErrorAlmacenDocumentos con un mensaje seguro para el usuario.

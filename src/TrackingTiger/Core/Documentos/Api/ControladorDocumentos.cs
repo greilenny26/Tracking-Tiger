@@ -2,8 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Dominio;
 
-namespace Tracking_Tiger.Core.Documentos;
+namespace Tracking_Tiger.Core.Documentos.Api;
 
 // Endpoints del Manejador de documentos. Solo traducen HTTP ↔ servicio (RD-02).
 // Todas exigen sesión (CatalogoOperaciones); quién puede tocar cada documento lo decide ServicioDocumentos (RD-06).

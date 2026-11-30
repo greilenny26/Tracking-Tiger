@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Documentos;
+namespace Tracking_Tiger.Core.Documentos.Dominio;
 
 // Pieza 3 del Core: registro de un documento subido (RF-DOC-01). El contenido del archivo no vive aquí,
 // sino en el almacén (SeaweedFS), en RutaAlmacenamiento. Todas las fechas están en UTC (RD-11).

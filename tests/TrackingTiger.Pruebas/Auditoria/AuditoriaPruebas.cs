@@ -7,7 +7,8 @@ using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.ControlAcceso.Infraestructura;
 using Tracking_Tiger.Core.Correo.Aplicacion;
-using Tracking_Tiger.Core.Documentos;
+using Tracking_Tiger.Core.Documentos.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Dominio;
 using Tracking_Tiger.Core.Permisos;
 using Tracking_Tiger.Core.Reportes;
 
