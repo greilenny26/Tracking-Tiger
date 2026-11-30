@@ -52,4 +52,26 @@ public sealed class UsuariosAuditadosPruebas : IDisposable
         Assert.Equal((admin, AccionesAuditadas.ReactivarUsuario, EntidadesAuditadas.Usuario, ana, "Desactivado", "Activo", _base.Reloj.AhoraUtc),
             (registro.UsuarioId, registro.Accion, registro.Entidad, registro.EntidadId, registro.ValorAnterior, registro.ValorNuevo, registro.Fecha));
     }
+
+    // A-09c (RF-AUD-04): una operación que no cambia nada no deja un registro con el mismo valor antes y después.
+    [Fact]
+    public async Task OperacionSinCambio_RespondeExitoSinCrearRegistro()
+    {
+        // Preparar
+        var admin = await _base.CrearAdministradorAsync("admin");
+        var ana = await _base.CrearEstandarAsync("ana");
+        var luis = await _base.CrearEstandarAsync("luis");
+        await _base.DesactivarAsync(luis);
+
+        // Actuar
+        var mismoRol = await _usuarios.CambiarRolAsync(ana, "Estandar", admin);
+        var yaActiva = await _usuarios.ReactivarAsync(ana, admin);
+        var yaDesactivado = await _usuarios.DesactivarAsync(luis, admin);
+
+        // Verificar
+        Assert.Equal(EstadoCambioRol.Cambiado, mismoRol.Estado);
+        Assert.Equal(EstadoReactivacion.Reactivado, yaActiva.Estado);
+        Assert.Equal(EstadoDesactivacion.Desactivado, yaDesactivado.Estado);
+        Assert.Empty(await _base.Contexto.RegistrosAuditoria.ToListAsync());
+    }
 }

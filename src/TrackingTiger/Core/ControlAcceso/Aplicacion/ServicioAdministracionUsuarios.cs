@@ -60,6 +60,10 @@ public sealed class ServicioAdministracionUsuarios
             return ResultadoCambioRol.NoEncontrado();
 
         var rolAnterior = usuario.Rol;
+        // A-09c: si ya tiene ese rol no cambia nada, así que no hay nada que guardar ni auditar.
+        if (rolAnterior == Enum.Parse<Rol>(nombre))
+            return ResultadoCambioRol.Cambiado(Listado(usuario));
+
         usuario.CambiarRol(Enum.Parse<Rol>(nombre));
 
         // RF-AUD-04: rol anterior y nuevo, en el mismo guardado que el cambio.
@@ -86,6 +90,10 @@ public sealed class ServicioAdministracionUsuarios
         var usuario = await _contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == usuarioId);
         if (usuario is null)
             return ResultadoDesactivacion.NoEncontrado();
+
+        // A-09c: ya estaba desactivado (y sus sesiones, revocadas): no hay nada que guardar ni auditar.
+        if (usuario.Desactivado)
+            return ResultadoDesactivacion.Desactivado(Listado(usuario));
 
         usuario.Desactivar();
         // RF-AUD-04, RF-CA-20: quién desactivó a quién, en la misma transacción que la desactivación.
@@ -116,6 +124,10 @@ public sealed class ServicioAdministracionUsuarios
         if (!usuario.Activo && !usuario.Desactivado)
             return ResultadoReactivacion.SinActivarPorCorreo();
 
+        // A-09c: ya estaba activo: no hay nada que guardar ni auditar.
+        if (!usuario.Desactivado)
+            return ResultadoReactivacion.Reactivado(Listado(usuario));
+
         usuario.Reactivar();
         // RF-AUD-04, RF-CA-20: quién reactivó a quién, en el mismo guardado que la reactivación.
         _contexto.RegistrosAuditoria.Add(RegistroAuditoria.Crear(idSolicitante, AccionesAuditadas.ReactivarUsuario,
@@ -125,4 +137,7 @@ public sealed class ServicioAdministracionUsuarios
         return ResultadoReactivacion.Reactivado(new UsuarioListado(
             usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo));
     }
+
+    private static UsuarioListado Listado(Usuario usuario) =>
+        new(usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo);
 }
