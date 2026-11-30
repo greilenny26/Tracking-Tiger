@@ -1652,3 +1652,30 @@ GET http://localhost:5000/api/notificaciones
 Authorization: Bearer <token-agente>
 
 #   Esperado: HTTP 200 y cada "fecha" termina en "Z".
+
+### =============== Asignación 4: historial de auditoría ===============
+#   Pasos completos en el README, sección «Auditoría». <id-luis> es un usuario Estándar activo.
+
+### RF-AUD-04 — Desactivar un usuario
+POST http://localhost:5000/api/usuarios/<id-luis>/desactivar
+Authorization: Bearer <token-admin>
+
+#   Esperado: HTTP 200. En GET /api/auditoria: DesactivarUsuario, Usuario, <id-luis>, Activo → Desactivado.
+#   Repetirlo responde 200 y no agrega otro registro.
+
+### RF-AUD-04 — Reactivar un usuario
+POST http://localhost:5000/api/usuarios/<id-luis>/reactivar
+Authorization: Bearer <token-admin>
+
+#   Esperado: HTTP 200. En GET /api/auditoria: ReactivarUsuario, Usuario, <id-luis>, Desactivado → Activo.
+
+### RF-AUD-07 — Consultar con cada filtro
+GET http://localhost:5000/api/auditoria?usuarioId=1&entidad=Usuario&desde=2026-11-01&hasta=2026-12-31
+Authorization: Bearer <token-admin>
+
+#   Esperado: HTTP 200, solo los registros del usuario 1 sobre usuarios en ese rango. Con <token-agente> → 403.
+
+### RD-09 — El historial sobrevive a docker compose down
+#   docker compose down
+#   docker compose up -d
+#   Esperado: GET /api/auditoria devuelve los mismos registros que antes.
