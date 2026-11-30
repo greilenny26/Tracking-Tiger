@@ -88,6 +88,9 @@ public sealed class ServicioAdministracionUsuarios
             return ResultadoDesactivacion.NoEncontrado();
 
         usuario.Desactivar();
+        // RF-AUD-04, RF-CA-20: quién desactivó a quién, en la misma transacción que la desactivación.
+        _contexto.RegistrosAuditoria.Add(RegistroAuditoria.Crear(idSolicitante, AccionesAuditadas.DesactivarUsuario,
+            EntidadesAuditadas.Usuario, usuario.Id, "Activo", "Desactivado", _reloj.AhoraUtc));
         await _contexto.SaveChangesAsync();
 
         await _contexto.SesionesUsuario
