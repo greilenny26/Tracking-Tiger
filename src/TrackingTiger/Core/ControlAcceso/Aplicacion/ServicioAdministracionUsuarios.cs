@@ -105,7 +105,8 @@ public sealed class ServicioAdministracionUsuarios
 
     // RF-CA-20: reactiva al usuario. Las sesiones revocadas al desactivarlo siguen revocadas
     // (el esquema de sesión las rechaza siempre); para entrar debe iniciar sesión de nuevo.
-    public async Task<ResultadoReactivacion> ReactivarAsync(int usuarioId)
+    // RF-AUD-04: idSolicitante es el Administrador de la sesión, para registrar quién reactivó.
+    public async Task<ResultadoReactivacion> ReactivarAsync(int usuarioId, int idSolicitante)
     {
         var usuario = await _contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == usuarioId);
         if (usuario is null)
@@ -116,6 +117,9 @@ public sealed class ServicioAdministracionUsuarios
             return ResultadoReactivacion.SinActivarPorCorreo();
 
         usuario.Reactivar();
+        // RF-AUD-04, RF-CA-20: quién reactivó a quién, en el mismo guardado que la reactivación.
+        _contexto.RegistrosAuditoria.Add(RegistroAuditoria.Crear(idSolicitante, AccionesAuditadas.ReactivarUsuario,
+            EntidadesAuditadas.Usuario, usuario.Id, "Desactivado", "Activo", _reloj.AhoraUtc));
         await _contexto.SaveChangesAsync();
 
         return ResultadoReactivacion.Reactivado(new UsuarioListado(

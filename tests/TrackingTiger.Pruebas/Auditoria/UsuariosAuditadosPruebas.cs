@@ -34,4 +34,22 @@ public sealed class UsuariosAuditadosPruebas : IDisposable
         Assert.Equal((admin, AccionesAuditadas.DesactivarUsuario, EntidadesAuditadas.Usuario, ana, "Activo", "Desactivado", _base.Reloj.AhoraUtc),
             (registro.UsuarioId, registro.Accion, registro.Entidad, registro.EntidadId, registro.ValorAnterior, registro.ValorNuevo, registro.Fecha));
     }
+
+    // A-09b (RF-AUD-04, RF-CA-20)
+    [Fact]
+    public async Task Reactivar_RegistraQuienLoHizoYElEstadoAnteriorYElNuevo()
+    {
+        // Preparar
+        var admin = await _base.CrearAdministradorAsync("admin");
+        var ana = await _base.CrearEstandarAsync("ana");
+        await _base.DesactivarAsync(ana);
+
+        // Actuar
+        await _usuarios.ReactivarAsync(ana, admin);
+
+        // Verificar
+        var registro = await _base.Contexto.RegistrosAuditoria.AsNoTracking().SingleAsync();
+        Assert.Equal((admin, AccionesAuditadas.ReactivarUsuario, EntidadesAuditadas.Usuario, ana, "Desactivado", "Activo", _base.Reloj.AhoraUtc),
+            (registro.UsuarioId, registro.Accion, registro.Entidad, registro.EntidadId, registro.ValorAnterior, registro.ValorNuevo, registro.Fecha));
+    }
 }
