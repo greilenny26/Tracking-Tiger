@@ -40,11 +40,25 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 - Quién puede ejecutar cada operación se declara solo en `Core/ControlAcceso/CatalogoOperaciones.cs`
   y se valida en el servidor (RF-CA-05, RD-06).
 - El id del usuario sale siempre de la sesión, nunca de la petición.
-- Toda fecha se toma de `IReloj`, en UTC (RD-11).
+- Toda fecha se toma de `IReloj`, en UTC (RD-11). Al leerla de la base también sale en UTC: no quitar el
+  conversor de `ContextoDatos.ConfigureConventions` y probar las fechas después de leerlas, no solo al crearlas.
 - Toda entrada externa se valida (RD-07). Los errores no exponen trazas, rutas ni consultas (RD-08).
 - Contraseñas con hash y sal. De los tokens (activación, recuperación, sesión) se guarda solo el hash.
 - Respuestas idénticas exista o no el correo (activación, recuperación); mismo mensaje en login fallido.
 - Los correos nunca se envían dentro de la operación: se registran en `CorreoEnCola` y los envía un proceso aparte.
+- Toda operación que lee un estado y después lo cambia debe resistir dos peticiones simultáneas (H-01): el estado
+  es token de concurrencia (o hay un índice único) y la operación usa `ReintentoConcurrencia`. Se prueba con
+  `BaseEnMemoria.Simultaneo`, que simula la otra petición entre la lectura y el guardado.
+- Al corregir un defecto se busca la misma regla en los demás servicios (H-02: la tarjeta repetía el problema
+  de la solicitud en su estado y en su consumo; las dos cosas son tokens de concurrencia).
+- Una regla de unicidad («solo una pendiente») la garantiza la base con un índice único, no solo una consulta
+  previa (H-03). Toda migración nueva que agregue un índice único resuelve antes los datos que lo violarían.
+- Todo texto por el que se agrupa un reporte se normaliza al guardarlo (H-04: el comercio va en mayúsculas y
+  con un solo espacio). Un criterio que diga «una sola fila» define antes cuándo dos valores son el mismo.
+- Un error de configuración SMTP (variable faltante o mal escrita, credenciales rechazadas) no gasta intentos
+  de los correos (H-05): se marca con `ErrorEnvioCorreo.EsDeConfiguracion`. Solo un fallo del envío los gasta.
+- Una regla de validación se aplica en la pieza que recibe el dato, no solo en la pantalla que lo pide (H-06:
+  `ColaCorreo` valida el destinatario con `ValidadorCorreo`, igual que el registro).
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**
@@ -70,6 +84,10 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 2. Cada criterio de `docs/criterios-*.md` que aplique está comprobado.
 3. Cada tarea agrega su caso a `docs/pruebas.http` (petición + resultado esperado como comentario).
 4. Se listan los archivos tocados y cómo probar el cambio.
+5. Se prueban también los casos que los criterios suelen olvidar (Asignación 3): entradas vacías, mal escritas o
+   fuera de rango, una petición sin cuerpo, ningún Administrador activo, dos peticiones simultáneas, un rango de
+   fechas sin datos, un destinatario inválido, una variable de configuración mal escrita y los datos leídos de
+   vuelta de la base.
 
 ## Habilidades disponibles
 - `skills.cmd build`: compila con `dotnet build`.

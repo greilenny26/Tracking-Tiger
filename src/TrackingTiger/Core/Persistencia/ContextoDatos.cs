@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Tracking_Tiger.Core.Auditoria;
 using Tracking_Tiger.Core.ControlAcceso;
 using Tracking_Tiger.Core.Correo;
@@ -39,6 +40,17 @@ public class ContextoDatos : DbContext
         RechazarCambiosEnAuditoria();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
+
+    // RD-11: toda fecha del sistema está en UTC. SQLite guarda texto sin zona horaria, así que al leerla
+    // se marca como UTC: lo recién creado y lo leído de la base se muestran igual (terminan en "Z").
+    protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
+    {
+        configuracion.Properties<DateTime>().HaveConversion<ConvertidorFechaUtc>();
+    }
+
+    private sealed class ConvertidorFechaUtc() : ValueConverter<DateTime, DateTime>(
+        fecha => fecha,
+        fecha => DateTime.SpecifyKind(fecha, DateTimeKind.Utc));
 
     private void RechazarCambiosEnAuditoria()
     {
@@ -140,12 +152,20 @@ public class ContextoDatos : DbContext
             solicitud.HasKey(s => s.Id);
             solicitud.Property(s => s.PermisoSolicitado).IsRequired().HasMaxLength(50);
             // El estado se guarda como texto ("Pendiente", "Aplicada"…), legible en DB Browser.
-            solicitud.Property(s => s.Estado).IsRequired().HasConversion<string>().HasMaxLength(20);
+            // H-01: token de concurrencia. Al guardar se exige que el estado siga siendo el que se leyó;
+            // si otra petición lo cambió, el guardado falla y ServicioSolicitudesPermiso repite la operación.
+            solicitud.Property(s => s.Estado).IsRequired().HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
             solicitud.Property(s => s.MotivoRechazo).HasMaxLength(500);
             solicitud.Property(s => s.FechaCreacion).IsRequired();
             // RF-GP-02: el Administrador consulta por estado; cada usuario consulta las suyas.
             solicitud.HasIndex(s => s.Estado);
             solicitud.HasIndex(s => s.SolicitanteId);
+            // H-03: la base impide dos solicitudes Pendientes del mismo permiso para el mismo usuario, aunque lleguen
+            // al mismo tiempo. ServicioSolicitudesPermiso.CrearAsync repite la operación y responde «ya pendiente».
+            solicitud.HasIndex(s => new { s.SolicitanteId, s.PermisoSolicitado })
+                .IsUnique()
+                .HasFilter("\"Estado\" = 'Pendiente'")
+                .HasDatabaseName("IX_SolicitudesPermiso_PendienteUnica");
             // Restrict: una solicitud es historial; borrar un usuario no debe borrarla en silencio.
             solicitud.HasOne<Usuario>().WithMany().HasForeignKey(s => s.SolicitanteId).OnDelete(DeleteBehavior.Restrict);
             solicitud.HasOne<Usuario>().WithMany().HasForeignKey(s => s.AprobadorId).OnDelete(DeleteBehavior.Restrict);

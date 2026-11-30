@@ -31,7 +31,13 @@ public sealed class ServicioSolicitudesPermiso
 
     // RF-GP-01: crea la solicitud en Pendiente. Solo se pueden pedir las operaciones declaradas en
     // CatalogoOperaciones.OperacionesSolicitables; cualquier otro valor se rechaza de forma controlada (RD-07).
-    public async Task<ResultadoCreacionSolicitud> CrearAsync(int solicitanteId, string? permisoSolicitado)
+    // H-03: si otra petición creó la misma solicitud mientras tanto, el índice único de la base lo impide; se repite
+    // y la comprobación de «ya pendiente» la encuentra, así que no se crea otra ni se avisa otra vez.
+    public Task<ResultadoCreacionSolicitud> CrearAsync(int solicitanteId, string? permisoSolicitado) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => CrearUnaVezAsync(solicitanteId, permisoSolicitado),
+            ResultadoCreacionSolicitud.YaPendiente);
+
+    private async Task<ResultadoCreacionSolicitud> CrearUnaVezAsync(int solicitanteId, string? permisoSolicitado)
     {
         if (string.IsNullOrWhiteSpace(permisoSolicitado))
             return ResultadoCreacionSolicitud.PermisoInvalido("El permiso solicitado es obligatorio.");
@@ -74,7 +80,12 @@ public sealed class ServicioSolicitudesPermiso
     // RF-GP-03 y RF-GP-05: el Administrador aprueba y elige cuántos minutos durará el permiso. Primero la máquina
     // valida Pendiente → Aprobada (registra quién y cuándo, RF-GP-07); luego se otorga el permiso y el sistema
     // pasa la solicitud a Aplicada. Todo se guarda en un solo SaveChanges: o queda todo o no queda nada.
-    public async Task<ResultadoResolucionSolicitud> AprobarAsync(int solicitudId, int administradorId, int? minutosVigencia)
+    // H-01: si otra petición resolvió la solicitud mientras tanto, se repite y la máquina de estados lo rechaza.
+    public Task<ResultadoResolucionSolicitud> AprobarAsync(int solicitudId, int administradorId, int? minutosVigencia) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => AprobarUnaVezAsync(solicitudId, administradorId, minutosVigencia),
+            SolicitudOcupada);
+
+    private async Task<ResultadoResolucionSolicitud> AprobarUnaVezAsync(int solicitudId, int administradorId, int? minutosVigencia)
     {
         if (minutosVigencia is null
             || minutosVigencia < PermisoOtorgado.MinutosVigenciaMinimo
@@ -117,7 +128,15 @@ public sealed class ServicioSolicitudesPermiso
 
     // RF-GP-04: el Administrador rechaza una solicitud pendiente con un motivo escrito. La máquina de estados
     // decide si se permite (motivo, estado, RF-GP-07); si no, la solicitud no cambia y no se guarda nada.
-    public async Task<ResultadoResolucionSolicitud> RechazarAsync(int solicitudId, int administradorId, string? motivo)
+    // H-01: igual que al aprobar, una resolución simultánea hace repetir la operación.
+    public Task<ResultadoResolucionSolicitud> RechazarAsync(int solicitudId, int administradorId, string? motivo) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => RechazarUnaVezAsync(solicitudId, administradorId, motivo),
+            SolicitudOcupada);
+
+    private static ResultadoResolucionSolicitud SolicitudOcupada() =>
+        ResultadoResolucionSolicitud.NoPermitida("La solicitud se está resolviendo en otra petición. Consulta su estado e inténtalo de nuevo.");
+
+    private async Task<ResultadoResolucionSolicitud> RechazarUnaVezAsync(int solicitudId, int administradorId, string? motivo)
     {
         if (motivo is not null && motivo.Trim().Length > LargoMaximoMotivo)
             return ResultadoResolucionSolicitud.DatoInvalido($"El motivo admite como máximo {LargoMaximoMotivo} caracteres.");

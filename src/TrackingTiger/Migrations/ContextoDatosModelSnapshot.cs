@@ -389,6 +389,7 @@ namespace Tracking_Tiger.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Estado")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
@@ -423,6 +424,11 @@ namespace Tracking_Tiger.Migrations
                     b.HasIndex("RechazadaPorId");
 
                     b.HasIndex("SolicitanteId");
+
+                    b.HasIndex("SolicitanteId", "PermisoSolicitado")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SolicitudesPermiso_PendienteUnica")
+                        .HasFilter("\"Estado\" = 'Pendiente'");
 
                     b.ToTable("SolicitudesPermiso", (string)null);
                 });
@@ -472,10 +478,12 @@ namespace Tracking_Tiger.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("Consumido")
+                        .IsConcurrencyToken()
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Estado")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");

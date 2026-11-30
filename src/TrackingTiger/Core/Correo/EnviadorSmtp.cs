@@ -22,7 +22,7 @@ public sealed class EnviadorSmtp : IEnviadorCorreo
         if (!MailboxAddress.TryParse(configuracion.Remitente, out var remitente))
             throw new ErrorEnvioCorreo(
                 $"La variable de entorno {ConfiguracionSmtp.VariableRemitente} (o {ConfiguracionSmtp.VariableUsuario}) no es una dirección de correo válida.",
-                detieneElLote: true);
+                detieneElLote: true, esDeConfiguracion: true);
 
         var sesion = new SesionSmtp(configuracion, remitente);
         try
@@ -111,7 +111,7 @@ public sealed class EnviadorSmtp : IEnviadorCorreo
             SslHandshakeException or NotSupportedException =>
                 new("No se pudo establecer la conexión segura (STARTTLS) con el servidor SMTP. Revisa SMTP_PORT (normalmente 587).", true),
             AuthenticationException =>
-                new("El servidor SMTP rechazó el usuario o la clave. Revisa SMTP_USUARIO y SMTP_CLAVE.", true),
+                new("El servidor SMTP rechazó el usuario o la clave. Revisa SMTP_USUARIO y SMTP_CLAVE.", true, esDeConfiguracion: true),
             _ =>
                 new("El servidor SMTP cerró o rechazó la conexión.", true)
         };

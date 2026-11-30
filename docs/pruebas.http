@@ -1629,3 +1629,26 @@ DELETE http://localhost:5000/api/auditoria/1
 Authorization: Bearer <token-admin>
 
 #   Esperado: HTTP 404 (no existe esa operación). El registro sigue igual en GET /api/auditoria.
+
+### =============== Asignación 3 (docs/auditoria-asignacion-3.md) ===============
+#   Los casos simultáneos (H-01, H-02, H-03) no se pueden hacer desde este archivo: los reproduce
+#   docs/auditoria-asignacion-3.ps1. Aquí van los que se prueban con una sola petición.
+
+### H-04 — El mismo comercio escrito distinto es una sola fila (RF-REP-02)
+POST http://localhost:5000/api/tarjetas/1/transacciones
+Authorization: Bearer <token-admin>
+Content-Type: application/json
+
+{"monto": 10, "comercio": "  tienda   UNO "}
+
+#   Esperado: HTTP 200 con "comercio": "TIENDA UNO". En el reporte de comercios aparece en la misma fila que "Tienda Uno".
+
+### H-06 — Un destinatario inválido no entra a la cola (RD-07)
+#   dotnet run --project src/TrackingTiger -- encolar-prueba no-es-un-correo
+#   Esperado: "Rechazado: El destinatario no es una dirección de correo válida." y ningún correo nuevo en GET /api/correos.
+
+### H-07 — Las fechas leídas de la base terminan en Z (RD-11)
+GET http://localhost:5000/api/notificaciones
+Authorization: Bearer <token-agente>
+
+#   Esperado: HTTP 200 y cada "fecha" termina en "Z".
