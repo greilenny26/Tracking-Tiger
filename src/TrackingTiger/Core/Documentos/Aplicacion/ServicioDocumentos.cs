@@ -128,7 +128,13 @@ public sealed class ServicioDocumentos
 
     // RF-DOC-04: eliminación lógica. Solo el dueño o un Administrador. El registro y el archivo siguen existiendo;
     // el documento deja de aparecer en el listado y ya no se descarga.
-    public async Task<ResultadoOperacionDocumento> EliminarAsync(int documentoId, int usuarioId)
+    // A-09d (RF-AUD-03): si otra petición lo eliminó mientras tanto (Eliminado es token de concurrencia), se repite:
+    // el documento ya no existe para esta petición y no se crea un segundo registro de auditoría.
+    public Task<ResultadoOperacionDocumento> EliminarAsync(int documentoId, int usuarioId) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => EliminarUnaVezAsync(documentoId, usuarioId),
+            ResultadoOperacionDocumento.NoEncontrado);
+
+    private async Task<ResultadoOperacionDocumento> EliminarUnaVezAsync(int documentoId, int usuarioId)
     {
         var (documento, rechazo) = await BuscarAutorizadoAsync(documentoId, usuarioId);
         if (rechazo is not null)

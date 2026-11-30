@@ -196,7 +196,8 @@ public class ContextoDatos : DbContext
             documento.Property(d => d.Tamano).IsRequired();
             documento.Property(d => d.FechaSubida).IsRequired();
             documento.Property(d => d.RutaAlmacenamiento).IsRequired().HasMaxLength(200);
-            documento.Property(d => d.Eliminado).IsRequired().HasDefaultValue(false);
+            // A-09d: token de concurrencia, para que dos eliminaciones simultáneas no dejen dos registros de auditoría.
+            documento.Property(d => d.Eliminado).IsRequired().HasDefaultValue(false).IsConcurrencyToken();
             documento.Property(d => d.FechaEliminacion);
             // RF-DOC-02: cada usuario lista los suyos.
             documento.HasIndex(d => d.UsuarioId);
