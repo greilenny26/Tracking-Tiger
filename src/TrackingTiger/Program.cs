@@ -216,6 +216,11 @@ if (args.Length > 0 && args[0] == "crear-admin")
 // nunca ve la página de excepciones de desarrollo. La lógica está en ManejadorErroresGlobal.
 app.UseExceptionHandler(_ => { });
 
+// Interfaz web sencilla para probar la API (wwwroot/index.html): http://localhost:5000/. Solo arma peticiones;
+// las reglas y los permisos siguen en el servidor (RD-02, RD-06).
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

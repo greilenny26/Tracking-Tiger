@@ -7,6 +7,10 @@ Sistema antifraude para tarjetas de débito y crédito. API web en ASP.NET Core 
 
 Todos los casos de prueba manuales, con la petición y el resultado esperado, están en **`docs/pruebas.http`** (se ejecuta con la extensión REST Client de VS Code o copiando las peticiones a cualquier cliente HTTP).
 
+## Interfaz web
+
+Con la aplicación levantada, abrir **http://localhost:5000/**: una página para probar todas las funciones desde el navegador. Cómo usarla y un recorrido completo: [docs/guia-frontend.md](docs/guia-frontend.md).
+
 ## Requisitos
 
 - [Git](https://git-scm.com/downloads)
