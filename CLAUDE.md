@@ -46,6 +46,9 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 - Contraseñas con hash y sal. De los tokens (activación, recuperación, sesión) se guarda solo el hash.
 - Respuestas idénticas exista o no el correo (activación, recuperación); mismo mensaje en login fallido.
 - Los correos nunca se envían dentro de la operación: se registran en `CorreoEnCola` y los envía un proceso aparte.
+- Toda operación que lee un estado y después lo cambia debe resistir dos peticiones simultáneas (H-01): el estado
+  es token de concurrencia (o hay un índice único) y la operación usa `ReintentoConcurrencia`. Se prueba con
+  `BaseEnMemoria.Simultaneo`, que simula la otra petición entre la lectura y el guardado.
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**

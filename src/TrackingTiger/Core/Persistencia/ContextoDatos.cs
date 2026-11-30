@@ -152,7 +152,9 @@ public class ContextoDatos : DbContext
             solicitud.HasKey(s => s.Id);
             solicitud.Property(s => s.PermisoSolicitado).IsRequired().HasMaxLength(50);
             // El estado se guarda como texto ("Pendiente", "Aplicada"…), legible en DB Browser.
-            solicitud.Property(s => s.Estado).IsRequired().HasConversion<string>().HasMaxLength(20);
+            // H-01: token de concurrencia. Al guardar se exige que el estado siga siendo el que se leyó;
+            // si otra petición lo cambió, el guardado falla y ServicioSolicitudesPermiso repite la operación.
+            solicitud.Property(s => s.Estado).IsRequired().HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
             solicitud.Property(s => s.MotivoRechazo).HasMaxLength(500);
             solicitud.Property(s => s.FechaCreacion).IsRequired();
             // RF-GP-02: el Administrador consulta por estado; cada usuario consulta las suyas.

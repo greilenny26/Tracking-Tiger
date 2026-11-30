@@ -14,11 +14,14 @@ public sealed class BaseEnMemoria : IDisposable
     public ContextoDatos Contexto { get; }
     public RelojAjustable Reloj { get; } = new(new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc));
 
+    // Para simular otra petición que guarda al mismo tiempo (ver CambioSimultaneo).
+    public CambioSimultaneo Simultaneo { get; } = new();
+
     public BaseEnMemoria()
     {
         _conexion = new SqliteConnection("DataSource=:memory:");
         _conexion.Open();
-        var opciones = new DbContextOptionsBuilder<ContextoDatos>().UseSqlite(_conexion).Options;
+        var opciones = new DbContextOptionsBuilder<ContextoDatos>().UseSqlite(_conexion).AddInterceptors(Simultaneo).Options;
         Contexto = new ContextoDatos(opciones);
         Contexto.Database.EnsureCreated();
     }

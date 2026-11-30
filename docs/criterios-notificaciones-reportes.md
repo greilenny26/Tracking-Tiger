@@ -21,6 +21,9 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | `GET /api/reportes/solicitudes-permiso?desde=&hasta=` | Con sesión |
 | `GET /api/reportes/tarjetas/riesgo-por-comercio?desde=&hasta=` | Administrador |
 
+- **Peticiones simultáneas (H-01):** si dos peticiones cambian el mismo registro a la vez, la base acepta solo la
+  primera; la segunda se repite con el estado nuevo y lo trata con las reglas de siempre. Se prueba cada operación
+  que lee un estado y luego lo cambia, no solo la operación repetida una después de otra.
 - **Máximo de intentos de envío de un correo:** 3.
 - Los correos de activación y recuperación de contraseña no son notificaciones: se encolan siempre.
 
@@ -33,6 +36,7 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | N-03 | RF-NOT-02 | Una solicitud Pendiente | un Administrador la aprueba | solo el solicitante recibe una notificación nueva cuyo mensaje dice que fue aprobada |
 | N-04 | RF-NOT-02 | Una solicitud Pendiente | un Administrador la rechaza con un motivo | solo el solicitante recibe una notificación nueva cuyo mensaje dice que fue rechazada e incluye ese motivo |
 | N-05 | RF-NOT-02 | Una solicitud ya resuelta | se intenta resolver otra vez | se rechaza y no se crea ninguna notificación |
+| N-05a | RF-NOT-02 | Una solicitud Pendiente (H-01) | dos Administradores la aprueban y la rechazan al mismo tiempo | solo se acepta una resolución; la otra responde con un rechazo controlado; el solicitante recibe una sola notificación; una solicitud Rechazada nunca deja un permiso vigente |
 | N-06 | RF-NOT-03 | Un agente que reconoció la actividad de una tarjeta hace menos de 48 horas, otro que nunca actuó sobre ella y un Administrador | la tercera declinación en 60 minutos la pasa a BloqueoSuave | solo el primer agente recibe una notificación, con el id de la tarjeta y sus últimos 4 dígitos |
 | N-07 | RF-NOT-03 | La misma tarjeta ya en BloqueoSuave | se registra otra transacción | no se crea otra notificación |
 | N-07a | RF-NOT-03 | Un agente cuya última acción sobre la tarjeta fue hace más de 48 horas | la tarjeta pasa a BloqueoSuave | ese agente no recibe notificación |
