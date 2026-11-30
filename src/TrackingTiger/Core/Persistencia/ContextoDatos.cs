@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Tracking_Tiger.Core.Auditoria;
 using Tracking_Tiger.Core.ControlAcceso;
 using Tracking_Tiger.Core.Correo;
@@ -39,6 +40,17 @@ public class ContextoDatos : DbContext
         RechazarCambiosEnAuditoria();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
+
+    // RD-11: toda fecha del sistema está en UTC. SQLite guarda texto sin zona horaria, así que al leerla
+    // se marca como UTC: lo recién creado y lo leído de la base se muestran igual (terminan en "Z").
+    protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
+    {
+        configuracion.Properties<DateTime>().HaveConversion<ConvertidorFechaUtc>();
+    }
+
+    private sealed class ConvertidorFechaUtc() : ValueConverter<DateTime, DateTime>(
+        fecha => fecha,
+        fecha => DateTime.SpecifyKind(fecha, DateTimeKind.Utc));
 
     private void RechazarCambiosEnAuditoria()
     {

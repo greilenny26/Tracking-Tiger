@@ -93,3 +93,5 @@ Por comercio: transacciones, declinadas, porcentaje de declinación, monto decli
 - G-03: la agregación la hace la base de datos o una función del proyecto, no la interfaz (RF-REP-03).
 - G-04: el README tiene las secciones «Notificaciones» y «Reportes» que permiten provocar cada evento,
   ejecutar el procesador, provocar un fallo de envío y consultar ambos reportes por rango de fechas.
+- G-05 (H-07): toda fecha que devuelve la API está en UTC y termina en «Z», tanto la recién creada como la leída
+  de la base (RD-11).

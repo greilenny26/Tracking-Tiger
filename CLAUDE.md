@@ -40,7 +40,8 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 - Quién puede ejecutar cada operación se declara solo en `Core/ControlAcceso/CatalogoOperaciones.cs`
   y se valida en el servidor (RF-CA-05, RD-06).
 - El id del usuario sale siempre de la sesión, nunca de la petición.
-- Toda fecha se toma de `IReloj`, en UTC (RD-11).
+- Toda fecha se toma de `IReloj`, en UTC (RD-11). Al leerla de la base también sale en UTC: no quitar el
+  conversor de `ContextoDatos.ConfigureConventions` y probar las fechas después de leerlas, no solo al crearlas.
 - Toda entrada externa se valida (RD-07). Los errores no exponen trazas, rutas ni consultas (RD-08).
 - Contraseñas con hash y sal. De los tokens (activación, recuperación, sesión) se guarda solo el hash.
 - Respuestas idénticas exista o no el correo (activación, recuperación); mismo mensaje en login fallido.
