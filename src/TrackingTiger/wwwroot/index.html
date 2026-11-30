@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracking Tiger</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1d1f23; }
+  header { background: #1f3a5f; color: #fff; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+  nav button { border: 1px solid #1f3a5f; background: #fff; color: #1f3a5f; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+  nav button.activa { background: #1f3a5f; color: #fff; }
+  main { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr); gap: 16px; padding: 16px 20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  form { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+  form h3 { margin: 0 0 8px; font-size: 15px; }
+  form small { color: #666; display: block; margin-bottom: 8px; }
+  label { display: block; font-size: 13px; margin: 6px 0 2px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #bbb; border-radius: 4px; }
+  form button { margin-top: 10px; background: #1f3a5f; color: #fff; border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
+  #salida { background: #111; color: #d6f5d6; padding: 12px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; min-height: 200px; position: sticky; top: 10px; max-height: 85vh; overflow: auto; font-size: 13px; }
+  #estado { font-size: 14px; }
+  .error { color: #ffb3b3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tracking Tiger</h1>
+  <span id="estado">Sin sesión</span>
+  <button onclick="cerrarSesion()">Cerrar sesión</button>
+</header>
+<nav id="menu"></nav>
+<main>
+  <section id="formularios"></section>
+  <section><h3>Respuesta del servidor</h3><pre id="salida">Elige una sección y ejecuta una acción.</pre></section>
+</main>
+<script>
+// Interfaz sencilla para probar la API. No tiene reglas de negocio (RD-02): cada formulario solo arma la
+// petición HTTP y muestra la respuesta. Quién puede hacer qué lo decide el servidor (RD-06).
+// Campo: "nombre" texto, "nombre:n" número, "nombre:p" contraseña, "nombre:b" sí/no, "nombre:f" archivo.
+// Los campos que aparecen entre {llaves} en la ruta van en la URL; en un GET, el resto va como filtro (?a=b).
+const secciones = {
+  'Sesión': [
+    ['Iniciar sesión', 'POST', '/api/auth/login', ['correo', 'contrasena:p'], 'Guarda el token para las demás acciones.'],
+    ['Registrarse', 'POST', '/api/auth/registro', ['nombre', 'correo', 'contrasena:p'], 'El enlace de activación llega al correo (con SMTP_HOST=consola: docker compose logs correo).'],
+    ['Reenviar activación', 'POST', '/api/auth/reenviar-activacion', ['correo']],
+    ['Quién soy', 'GET', '/api/auth/yo', []],
+    ['Cambiar mi contraseña', 'POST', '/api/auth/cambiar-contrasena', ['contrasenaActual:p', 'nuevaContrasena:p']],
+    ['Recuperar contraseña', 'POST', '/api/auth/recuperar', ['correo'], 'El código llega por correo.'],
+    ['Restablecer con código', 'POST', '/api/auth/restablecer', ['codigo', 'nuevaContrasena:p']],
+  ],
+  'Tarjetas': [
+    ['Emitir tarjeta', 'POST', '/api/tarjetas', ['titular', 'ultimosCuatro', 'limiteCredito:n']],
+    ['Registrar transacción', 'POST', '/api/tarjetas/{id}/transacciones', ['id:n', 'monto:n', 'comercio', 'moneda'], 'Moneda vacía = DOP. Tres declinadas en 60 minutos la pasan a BloqueoSuave.'],
+    ['Consultar tarjeta', 'GET', '/api/tarjetas/{id}', ['id:n']],
+    ['Reconocer actividad', 'POST', '/api/tarjetas/{id}/reconocer', ['id:n'], 'Agente (Estándar): BloqueoSuave → Activa.'],
+    ['No reconocer actividad', 'POST', '/api/tarjetas/{id}/no-reconocer', ['id:n', 'nota'], 'BloqueoSuave → BloqueoTotal.'],
+    ['Levantar bloqueo total', 'POST', '/api/tarjetas/{id}/levantar-bloqueo-total', ['id:n', 'nota'], 'Necesita el permiso levantar-bloqueo-total aprobado.'],
+    ['Cancelar tarjeta', 'POST', '/api/tarjetas/{id}/cancelar', ['id:n', 'nota']],
+    ['Historial de estados', 'GET', '/api/tarjetas/{id}/historial', ['id:n']],
+  ],
+  'Permisos': [
+    ['Solicitar permiso', 'POST', '/api/permisos/solicitudes', ['permiso'], 'Por ejemplo: levantar-bloqueo-total.'],
+    ['Mis solicitudes', 'GET', '/api/permisos/solicitudes/mias', []],
+    ['Pendientes (Administrador)', 'GET', '/api/permisos/solicitudes/pendientes', []],
+    ['Aprobar (Administrador)', 'POST', '/api/permisos/solicitudes/{id}/aprobar', ['id:n', 'minutosVigencia:n']],
+    ['Rechazar (Administrador)', 'POST', '/api/permisos/solicitudes/{id}/rechazar', ['id:n', 'motivo']],
+  ],
+  'Documentos': [
+    ['Subir documento', 'POST', '/api/documentos', ['archivo:f']],
+    ['Listar documentos', 'GET', '/api/documentos', []],
+    ['Consultar documento', 'GET', '/api/documentos/{id}', ['id:n']],
+    ['Descargar documento', 'GET', '/api/documentos/{id}/descargar', ['id:n']],
+    ['Eliminar documento', 'DELETE', '/api/documentos/{id}', ['id:n']],
+  ],
+  'Notificaciones': [
+    ['Mis notificaciones', 'GET', '/api/notificaciones', ['leida:b']],
+    ['Marcar como leída', 'POST', '/api/notificaciones/{id}/leer', ['id:n']],
+    ['Ver preferencias', 'GET', '/api/notificaciones/preferencias', []],
+    ['Cambiar preferencias', 'PUT', '/api/notificaciones/preferencias', ['correo:b'], 'Desactivar el correo no quita la notificación interna.'],
+  ],
+  'Reportes': [
+    ['Solicitudes por día y estado', 'GET', '/api/reportes/solicitudes-permiso', ['desde', 'hasta'], 'Fechas yyyy-MM-dd (opcionales).'],
+    ['Riesgo por comercio (Administrador)', 'GET', '/api/reportes/tarjetas/riesgo-por-comercio', ['desde', 'hasta']],
+  ],
+  'Administración': [
+    ['Listar usuarios', 'GET', '/api/usuarios', []],
+    ['Cambiar rol', 'PUT', '/api/usuarios/{id}/rol', ['id:n', 'rol'], 'Administrador o Estandar.'],
+    ['Desactivar usuario', 'POST', '/api/usuarios/{id}/desactivar', ['id:n']],
+    ['Reactivar usuario', 'POST', '/api/usuarios/{id}/reactivar', ['id:n']],
+    ['Forzar restablecimiento', 'POST', '/api/usuarios/{id}/forzar-restablecimiento', ['id:n']],
+    ['Cola de correos', 'GET', '/api/correos', ['estado'], 'Pendiente, Enviado o Fallido (opcional).'],
+  ],
+  'Auditoría': [
+    ['Historial de auditoría', 'GET', '/api/auditoria', ['usuarioId', 'entidad', 'desde', 'hasta'], 'Solo Administrador. Entidad: SolicitudPermiso, Documento o Usuario. Fechas yyyy-MM-dd.'],
+  ],
+};
+
+const $ = id => document.getElementById(id);
+const leerToken = () => { try { return localStorage.getItem('token'); } catch { return null; } };
+const guardarToken = t => { try { t ? localStorage.setItem('token', t) : localStorage.removeItem('token'); } catch {} };
+
+function mostrar(texto, esError) { $('salida').textContent = texto; $('salida').className = esError ? 'error' : ''; }
+
+async function actualizarEstado() {
+  if (!leerToken()) { $('estado').textContent = 'Sin sesión'; return; }
+  const r = await fetch('/api/auth/yo', { headers: { Authorization: 'Bearer ' + leerToken() } });
+  if (!r.ok) { guardarToken(null); $('estado').textContent = 'Sin sesión'; return; }
+  const yo = await r.json();
+  $('estado').textContent = `${yo.nombre ?? yo.correo} (${yo.rol})`;
+}
+
+async function cerrarSesion() {
+  if (leerToken()) await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + leerToken() } });
+  guardarToken(null); actualizarEstado(); mostrar('Sesión cerrada.');
+}
+
+async function ejecutar(evento, [titulo, metodo, ruta, campos]) {
+  evento.preventDefault();
+  const datos = new FormData(evento.target);
+  let url = ruta, cuerpo = null, filtros = new URLSearchParams();
+  const json = {}, headers = {};
+  for (const campo of campos) {
+    const [nombre, tipo] = campo.split(':');
+    const valor = datos.get(nombre);
+    if (url.includes(`{${nombre}}`)) { url = url.replace(`{${nombre}}`, encodeURIComponent(valor)); continue; }
+    if (tipo === 'f') { cuerpo = new FormData(); cuerpo.append(nombre, valor); continue; }
+    if (valor === '' || valor === null) continue;
+    if (metodo === 'GET') { filtros.append(nombre, valor); continue; }
+    json[nombre] = tipo === 'n' ? Number(valor) : tipo === 'b' ? valor === 'true' : valor;
+  }
+  if (filtros.toString()) url += '?' + filtros;
+  if (!cuerpo && metodo !== 'GET' && metodo !== 'DELETE') { cuerpo = JSON.stringify(json); headers['Content-Type'] = 'application/json'; }
+  if (leerToken()) headers.Authorization = 'Bearer ' + leerToken();
+
+  mostrar(`${metodo} ${url} …`);
+  try {
+    const r = await fetch(url, { method: metodo, headers, body: cuerpo });
+    const tipo = r.headers.get('Content-Type') || '';
+    if (r.ok && !tipo.includes('json') && url.endsWith('/descargar')) {
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(await r.blob());
+      enlace.download = 'documento'; enlace.click();
+      return mostrar(`${metodo} ${url}\nHTTP ${r.status}: archivo descargado.`);
+    }
+    const texto = await r.text();
+    let contenido = texto;
+    try { contenido = JSON.stringify(JSON.parse(texto), null, 2); } catch {}
+    mostrar(`${metodo} ${url}\nHTTP ${r.status}\n\n${contenido || '(sin contenido)'}`, !r.ok);
+    if (r.ok && ruta === '/api/auth/login') { guardarToken(JSON.parse(texto).token); actualizarEstado(); }
+  } catch {
+    mostrar('No se pudo conectar con el servidor.', true);
+  }
+}
+
+function abrir(nombre) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('activa', b.textContent === nombre));
+  const contenedor = $('formularios'); contenedor.innerHTML = '';
+  for (const accion of secciones[nombre]) {
+    const [titulo, metodo, ruta, campos, ayuda] = accion;
+    const form = document.createElement('form');
+    form.innerHTML = `<h3>${titulo}</h3><small>${metodo} ${ruta}${ayuda ? ' — ' + ayuda : ''}</small>` +
+      campos.map(c => {
+        const [n, t] = c.split(':');
+        if (t === 'b') return `<label>${n}</label><select name="${n}"><option value="">(sin filtro)</option><option value="true">sí</option><option value="false">no</option></select>`;
+        const tipo = t === 'n' ? 'number' : t === 'p' ? 'password' : t === 'f' ? 'file' : 'text';
+        return `<label>${n}</label><input name="${n}" type="${tipo}" ${t === 'n' ? 'step="any"' : ''}>`;
+      }).join('') + `<button>Ejecutar</button>`;
+    form.onsubmit = e => ejecutar(e, accion);
+    contenedor.appendChild(form);
+  }
+}
+
+for (const nombre of Object.keys(secciones)) {
+  const boton = document.createElement('button');
+  boton.textContent = nombre; boton.onclick = () => abrir(nombre);
+  $('menu').appendChild(boton);
+}
+abrir('Sesión');
+actualizarEstado();
+</script>
+</body>
+</html>
