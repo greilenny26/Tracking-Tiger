@@ -42,4 +42,25 @@ public sealed class SolicitudesSimultaneasPruebas : IDisposable
         Assert.Empty(await _base.Contexto.PermisosOtorgados.ToListAsync());
         Assert.Empty(await _base.Contexto.Notificaciones.Where(n => n.DestinatarioId == ana).ToListAsync());
     }
+
+    // H-03 (RF-NOT-01, criterio N-02a): otra petición del mismo usuario crea la misma solicitud mientras esta la crea.
+    [Fact]
+    public async Task Crear_MientrasOtraPeticionCreaLaMisma_SeRechazaComoYaPendienteSinAvisar()
+    {
+        // Preparar
+        var admin = await _base.CrearAdministradorAsync("admin");
+        var ana = await _base.CrearEstandarAsync("ana");
+        var ahora = _base.Reloj.AhoraUtc;
+        _base.Simultaneo.Programar(contexto => contexto.Database.ExecuteSqlAsync(
+            $"INSERT INTO SolicitudesPermiso (SolicitanteId, PermisoSolicitado, Estado, FechaCreacion) VALUES ({ana}, {Permiso}, 'Pendiente', {ahora})"));
+
+        // Actuar
+        var resultado = await _permisos.CrearAsync(ana, Permiso);
+
+        // Verificar
+        Assert.Equal(EstadoCreacionSolicitud.YaPendiente, resultado.Estado);
+        _base.Contexto.ChangeTracker.Clear();
+        Assert.Single(await _base.Contexto.SolicitudesPermiso.ToListAsync());
+        Assert.Empty(await _base.Contexto.Notificaciones.Where(n => n.DestinatarioId == admin).ToListAsync());
+    }
 }

@@ -31,7 +31,13 @@ public sealed class ServicioSolicitudesPermiso
 
     // RF-GP-01: crea la solicitud en Pendiente. Solo se pueden pedir las operaciones declaradas en
     // CatalogoOperaciones.OperacionesSolicitables; cualquier otro valor se rechaza de forma controlada (RD-07).
-    public async Task<ResultadoCreacionSolicitud> CrearAsync(int solicitanteId, string? permisoSolicitado)
+    // H-03: si otra petición creó la misma solicitud mientras tanto, el índice único de la base lo impide; se repite
+    // y la comprobación de «ya pendiente» la encuentra, así que no se crea otra ni se avisa otra vez.
+    public Task<ResultadoCreacionSolicitud> CrearAsync(int solicitanteId, string? permisoSolicitado) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => CrearUnaVezAsync(solicitanteId, permisoSolicitado),
+            ResultadoCreacionSolicitud.YaPendiente);
+
+    private async Task<ResultadoCreacionSolicitud> CrearUnaVezAsync(int solicitanteId, string? permisoSolicitado)
     {
         if (string.IsNullOrWhiteSpace(permisoSolicitado))
             return ResultadoCreacionSolicitud.PermisoInvalido("El permiso solicitado es obligatorio.");

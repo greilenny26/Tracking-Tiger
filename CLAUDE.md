@@ -51,6 +51,8 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
   `BaseEnMemoria.Simultaneo`, que simula la otra petición entre la lectura y el guardado.
 - Al corregir un defecto se busca la misma regla en los demás servicios (H-02: la tarjeta repetía el problema
   de la solicitud en su estado y en su consumo; las dos cosas son tokens de concurrencia).
+- Una regla de unicidad («solo una pendiente») la garantiza la base con un índice único, no solo una consulta
+  previa (H-03). Toda migración nueva que agregue un índice único resuelve antes los datos que lo violarían.
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**

@@ -160,6 +160,12 @@ public class ContextoDatos : DbContext
             // RF-GP-02: el Administrador consulta por estado; cada usuario consulta las suyas.
             solicitud.HasIndex(s => s.Estado);
             solicitud.HasIndex(s => s.SolicitanteId);
+            // H-03: la base impide dos solicitudes Pendientes del mismo permiso para el mismo usuario, aunque lleguen
+            // al mismo tiempo. ServicioSolicitudesPermiso.CrearAsync repite la operación y responde «ya pendiente».
+            solicitud.HasIndex(s => new { s.SolicitanteId, s.PermisoSolicitado })
+                .IsUnique()
+                .HasFilter("\"Estado\" = 'Pendiente'")
+                .HasDatabaseName("IX_SolicitudesPermiso_PendienteUnica");
             // Restrict: una solicitud es historial; borrar un usuario no debe borrarla en silencio.
             solicitud.HasOne<Usuario>().WithMany().HasForeignKey(s => s.SolicitanteId).OnDelete(DeleteBehavior.Restrict);
             solicitud.HasOne<Usuario>().WithMany().HasForeignKey(s => s.AprobadorId).OnDelete(DeleteBehavior.Restrict);
