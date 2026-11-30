@@ -2,12 +2,17 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Tracking_Tiger.Core.Auditoria;
-using Tracking_Tiger.Core.ControlAcceso;
-using Tracking_Tiger.Core.Correo;
-using Tracking_Tiger.Core.Documentos;
-using Tracking_Tiger.Core.Permisos;
-using Tracking_Tiger.Core.Reportes;
+using Tracking_Tiger.Core.Auditoria.Api;
+using Tracking_Tiger.Core.Auditoria.Aplicacion;
+using Tracking_Tiger.Core.Auditoria.Dominio;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Core.ControlAcceso.Infraestructura;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Dominio;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Dominio;
 
 namespace TrackingTiger.Pruebas.Auditoria;
 

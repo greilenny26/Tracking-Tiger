@@ -8,10 +8,10 @@ La entidad central es la **Tarjeta**: cuando su actividad parece sospechosa se b
 
 | Qué | Dónde |
 |---|---|
-| Entidad central con su atributo de estado | `src/TrackingTiger/Negocio/Tarjetas/Tarjeta.cs` (tabla `Tarjetas`) |
-| Estados, declarados en un solo lugar (RF-NEG-03) | `src/TrackingTiger/Negocio/Tarjetas/EstadoTarjeta.cs` |
-| Transiciones, resueltas en un solo punto (RD-04) | `src/TrackingTiger/Negocio/Tarjetas/MaquinaEstadosTarjeta.cs` |
-| Historial de cada transición | `src/TrackingTiger/Negocio/Tarjetas/HistorialEstadoTarjeta.cs` (tabla `HistorialEstadosTarjeta`) |
+| Entidad central con su atributo de estado | `src/TrackingTiger/Negocio/Tarjetas/Dominio/Tarjeta.cs` (tabla `Tarjetas`) |
+| Estados, declarados en un solo lugar (RF-NEG-03) | `src/TrackingTiger/Negocio/Tarjetas/Dominio/EstadoTarjeta.cs` |
+| Transiciones, resueltas en un solo punto (RD-04) | `src/TrackingTiger/Negocio/Tarjetas/Dominio/MaquinaEstadosTarjeta.cs` |
+| Historial de cada transición | `src/TrackingTiger/Negocio/Tarjetas/Dominio/HistorialEstadoTarjeta.cs` (tabla `HistorialEstadosTarjeta`) |
 
 Ninguna otra clase cambia el estado: `Tarjeta.AplicarEstado` es `internal` y solo lo invoca
 `MaquinaEstadosTarjeta.IntentarTransicion`. Agregar una transición se hace agregando una línea en

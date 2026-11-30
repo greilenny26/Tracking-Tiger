@@ -1,4 +1,4 @@
-using Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
 namespace TrackingTiger.Pruebas.Tarjetas;
 

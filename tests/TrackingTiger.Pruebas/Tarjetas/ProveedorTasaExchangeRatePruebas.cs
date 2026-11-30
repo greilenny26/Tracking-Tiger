@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
-using Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Infraestructura;
 
 namespace TrackingTiger.Pruebas.Tarjetas;
 

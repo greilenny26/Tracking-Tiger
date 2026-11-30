@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.ControlAcceso;
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Dominio;
 
 namespace TrackingTiger.Pruebas.Permisos;
 

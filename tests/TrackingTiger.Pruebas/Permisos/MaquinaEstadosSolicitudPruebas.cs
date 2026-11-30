@@ -1,4 +1,4 @@
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.Permisos.Dominio;
 
 namespace TrackingTiger.Pruebas.Permisos;
 

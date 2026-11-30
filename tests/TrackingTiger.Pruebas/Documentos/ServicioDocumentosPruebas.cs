@@ -2,8 +2,9 @@ using System.Text;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Comun;
-using Tracking_Tiger.Core.ControlAcceso;
-using Tracking_Tiger.Core.Documentos;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Core.Documentos.Aplicacion;
+using Tracking_Tiger.Core.Documentos.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
 namespace TrackingTiger.Pruebas.Documentos;

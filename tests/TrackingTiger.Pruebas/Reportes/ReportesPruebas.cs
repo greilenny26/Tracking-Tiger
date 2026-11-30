@@ -1,7 +1,9 @@
-using Tracking_Tiger.Core.ControlAcceso;
-using Tracking_Tiger.Core.Permisos;
-using Tracking_Tiger.Core.Reportes;
-using Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
+using Tracking_Tiger.Core.Reportes.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 namespace TrackingTiger.Pruebas.Reportes;
 

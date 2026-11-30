@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.ControlAcceso;
-using Tracking_Tiger.Core.Correo;
-using Tracking_Tiger.Core.Notificaciones;
-using Tracking_Tiger.Core.Permisos;
-using Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Correo.Dominio;
+using Tracking_Tiger.Core.Notificaciones.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 using TrackingTiger.Pruebas.Tarjetas;
 
 namespace TrackingTiger.Pruebas.Notificaciones;

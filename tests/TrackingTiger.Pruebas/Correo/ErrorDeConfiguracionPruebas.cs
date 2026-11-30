@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.Correo;
+using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Correo.Dominio;
+using Tracking_Tiger.Core.Correo.Infraestructura;
 
 namespace TrackingTiger.Pruebas.Correo;
 

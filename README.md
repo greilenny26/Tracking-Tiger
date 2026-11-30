@@ -347,7 +347,7 @@ dotnet run --project src/TrackingTiger
 
 ## Endpoints
 
-Quién puede ejecutar cada operación está declarado en un solo lugar: `src/TrackingTiger/Core/ControlAcceso/CatalogoOperaciones.cs` (RF-CA-05). La verificación ocurre en el servidor en cada petición (RD-06). La credencial de sesión se envía como `Authorization: Bearer <token>`.
+Quién puede ejecutar cada operación está declarado en un solo lugar: `src/TrackingTiger/Core/ControlAcceso/Aplicacion/CatalogoOperaciones.cs` (RF-CA-05). La verificación ocurre en el servidor en cada petición (RD-06). La credencial de sesión se envía como `Authorization: Bearer <token>`.
 
 | Método y ruta | Acceso | Cuerpo |
 |---|---|---|
@@ -465,9 +465,9 @@ Detener la API (`Ctrl+C`) y volver a ejecutar `dotnet run --project src/Tracking
 
 Una tarjeta nace **Activa**. Si acumula 3 transacciones declinadas en 60 minutos, el sistema la pasa a **BloqueoSuave**. Un agente de fraude (usuario Estándar) registra la respuesta del cliente: si la reconoce vuelve a Activa; si no, pasa a **BloqueoTotal**, que solo se levanta con un permiso aprobado por un Administrador. **Cancelada** (pérdida o robo) es terminal.
 
-- Estados en un solo lugar (RF-NEG-03): `src/TrackingTiger/Negocio/Tarjetas/EstadoTarjeta.cs`.
-- Transiciones en un solo punto (RD-04), con las prohibidas explícitas (RF-NEG-04) y el estado terminal (RF-NEG-05): `src/TrackingTiger/Negocio/Tarjetas/MaquinaEstadosTarjeta.cs`. Tablas: `docs/maquina-de-estados.md`.
-- Quién ejecuta cada operación (RF-NEG-06): `src/TrackingTiger/Core/ControlAcceso/CatalogoOperaciones.cs`. Sin sesión, todas responden **401**.
+- Estados en un solo lugar (RF-NEG-03): `src/TrackingTiger/Negocio/Tarjetas/Dominio/EstadoTarjeta.cs`.
+- Transiciones en un solo punto (RD-04), con las prohibidas explícitas (RF-NEG-04) y el estado terminal (RF-NEG-05): `src/TrackingTiger/Negocio/Tarjetas/Dominio/MaquinaEstadosTarjeta.cs`. Tablas: `docs/maquina-de-estados.md`.
+- Quién ejecuta cada operación (RF-NEG-06): `src/TrackingTiger/Core/ControlAcceso/Aplicacion/CatalogoOperaciones.cs`. Sin sesión, todas responden **401**.
 - RF-NEG-09: la tarjeta solo le pregunta a Gestión de permisos si el agente tiene un permiso vigente (`ServicioSolicitudesPermiso.TienePermisoVigenteAsync`); no usa los estados de la solicitud.
 
 **Preparación** (no necesita SMTP). En una terminal CMD nueva:
@@ -494,9 +494,9 @@ Una tarjeta nace **Activa**. Si acumula 3 transacciones declinadas en 60 minutos
 
 Un usuario Estándar pide permiso para ejecutar una operación concreta (por ahora `listar-usuarios`). Al aprobar, el Administrador elige cuántos minutos durará el permiso (`minutosVigencia`, de 1 a 43200 = 30 días); al vencer, el permiso deja de servir solo y el usuario puede pedirlo de nuevo.
 
-- Transiciones en un solo lugar (RD-04): `src/TrackingTiger/Core/Permisos/MaquinaEstadosSolicitud.cs`. Permitidas: Pendiente → Aprobada (Administrador), Aprobada → Aplicada (el sistema, automática), Pendiente → Rechazada (Administrador, con motivo). Cualquier otra se rechaza y el estado no cambia.
-- Estados: `src/TrackingTiger/Core/Permisos/EstadoSolicitud.cs`. La vigencia no es un estado de la solicitud: vive en el permiso otorgado (`PermisoOtorgado`, tabla `PermisosOtorgados`).
-- Quién ejecuta cada operación: `src/TrackingTiger/Core/ControlAcceso/CatalogoOperaciones.cs`, verificado en el servidor (RD-06).
+- Transiciones en un solo lugar (RD-04): `src/TrackingTiger/Core/Permisos/Dominio/MaquinaEstadosSolicitud.cs`. Permitidas: Pendiente → Aprobada (Administrador), Aprobada → Aplicada (el sistema, automática), Pendiente → Rechazada (Administrador, con motivo). Cualquier otra se rechaza y el estado no cambia.
+- Estados: `src/TrackingTiger/Core/Permisos/Dominio/EstadoSolicitud.cs`. La vigencia no es un estado de la solicitud: vive en el permiso otorgado (`PermisoOtorgado`, tabla `PermisosOtorgados`).
+- Quién ejecuta cada operación: `src/TrackingTiger/Core/ControlAcceso/Aplicacion/CatalogoOperaciones.cs`, verificado en el servidor (RD-06).
 
 **Preparación** (no necesita SMTP: los dos usuarios se crean con `crear-admin`). En una terminal CMD nueva:
 
@@ -614,23 +614,44 @@ Defectos de la variante B (Práctica 2). Cada etiqueta `practica-2-defecto-N` pl
 
 ## Estructura
 
+Cada módulo del Core, y el módulo de negocio, tiene sus propias capas (RD-01, RD-02; ver
+[ADR 0002](docs/adr/0002-capas-por-modulo.md)):
+
+| Capa | Qué contiene | Puede usar |
+|---|---|---|
+| `Api/` | Controladores HTTP y cuerpos de las peticiones. Solo traducen HTTP ↔ servicio | Aplicacion, Dominio |
+| `Aplicacion/` | Servicios con las reglas de cada caso de uso, sus resultados y las interfaces que necesita (puertos) | Dominio, `Persistencia` |
+| `Dominio/` | Entidades, estados, máquinas de estados y reglas puras. No conoce la base de datos ni HTTP | Solo Dominio y `Comun` |
+| `Infraestructura/` | Implementaciones técnicas: SMTP, SeaweedFS, API de tasas, hash de contraseñas, mapeos de EF Core | Aplicacion, Dominio |
+
+`tests/TrackingTiger.Pruebas/Arquitectura/CapasPruebas.cs` comprueba estas reglas en cada `dotnet test`.
+
 ```
 TrackingTiger.sln         Solución: agrupa la aplicación y sus pruebas (dotnet build / dotnet test)
 src/TrackingTiger/        La aplicación
-  Core/                   Control de acceso, correo, persistencia y web (no depende de Negocio)
+  Core/                   Piezas comunes (no depende de Negocio, RD-03)
     ControlAcceso/        Usuarios, sesiones, roles, catálogo de operaciones, recuperación
+      Api/ Aplicacion/ Dominio/ Infraestructura/
     Correo/               Cola de correos, procesador, consulta y enviador SMTP
+      Api/ Aplicacion/ Dominio/ Infraestructura/
+    Documentos/           Manejador de documentos (archivos en SeaweedFS)
+      Api/ Aplicacion/ Dominio/ Infraestructura/
     Notificaciones/       Bandeja interna y canal de correo
+      Api/ Aplicacion/ Dominio/
+    Permisos/             Gestión de permisos y su máquina de estados
+      Api/ Aplicacion/ Dominio/
     Reportes/             Reporte de solicitudes y rango de fechas
+      Api/ Aplicacion/
     Auditoria/            Registro de auditoría (solo inserción) y su consulta
-    Permisos/             Gestión de permisos
-    Documentos/           Manejador de documentos
-    Persistencia/         ContextoDatos (EF Core + SQLite)
-    Web/                  Manejo global de errores (RD-08)
+      Api/ Aplicacion/ Dominio/
+    Comun/                Compartido: reloj único (IReloj) y resultado de validación
+    Persistencia/         Compartido: ContextoDatos (EF Core + SQLite) y reintento por concurrencia
+    Web/                  Compartido: manejo global de errores (RD-08)
   Negocio/Tarjetas/       Tarjeta, transacciones, historial, su máquina de estados, servicio y endpoints
+    Api/ Aplicacion/ Dominio/ Infraestructura/
   Migrations/             Migraciones de EF Core (se aplican solas al iniciar)
-tests/TrackingTiger.Pruebas/  Pruebas automatizadas con xUnit (RD-12)
-docs/                     pruebas.http, maquina-de-estados.md, requisitos y bitácoras
+tests/TrackingTiger.Pruebas/  Pruebas automatizadas con xUnit (RD-12), una carpeta por pieza
+docs/                     pruebas.http, maquina-de-estados.md, requisitos, ADR y bitácoras
 ```
 
 ## Notas
