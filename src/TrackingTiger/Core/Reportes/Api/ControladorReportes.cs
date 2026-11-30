@@ -2,8 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Reportes.Aplicacion;
 
-namespace Tracking_Tiger.Core.Reportes;
+namespace Tracking_Tiger.Core.Reportes.Api;
 
 // Endpoints de reportes del Core. Solo traducen HTTP ↔ servicio (RD-02).
 [ApiController]

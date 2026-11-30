@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Tracking_Tiger.Core.Reportes;
+namespace Tracking_Tiger.Core.Reportes.Aplicacion;
 
 // Rango de fechas de un reporte (RF-REP-05): días completos en UTC, ambos incluidos y opcionales.
 // Desde es el primer instante incluido; Antes es el primer instante que ya queda fuera.

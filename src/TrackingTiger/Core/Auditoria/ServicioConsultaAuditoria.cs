@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Persistencia;
-using Tracking_Tiger.Core.Reportes;
+using Tracking_Tiger.Core.Reportes.Aplicacion;
 
 namespace Tracking_Tiger.Core.Auditoria;
 

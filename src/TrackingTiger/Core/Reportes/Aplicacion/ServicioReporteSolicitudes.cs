@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Reportes;
+namespace Tracking_Tiger.Core.Reportes.Aplicacion;
 
 // Reporte del Core (RF-REP-01, 03): solicitudes de permiso por día de creación y estado.
 // La agrupación y el conteo los hace la base de datos.
