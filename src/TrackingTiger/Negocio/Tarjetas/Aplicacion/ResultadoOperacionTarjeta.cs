@@ -1,4 +1,6 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
+
+namespace Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
 public enum EstadoOperacionTarjeta
 {

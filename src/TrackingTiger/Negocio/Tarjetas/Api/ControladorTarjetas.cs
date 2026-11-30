@@ -2,8 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Api;
 
 // Endpoints del módulo Tarjetas. Solo traducen HTTP ↔ servicio (RD-02).
 // Quién puede ejecutar cada acción se declara en CatalogoOperaciones (RF-NEG-06, RF-CA-05), nunca aquí.

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Infraestructura;
 
 // Mapeo de Transaccion. El Core lo aplica con ApplyConfigurationsFromAssembly sin nombrarlo (RD-03).
 public sealed class ConfiguracionTransaccion : IEntityTypeConfiguration<Transaccion>

@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 // Entidad central del módulo de negocio: una tarjeta de crédito vigilada por el sistema antifraude.
 // Su estado solo cambia a través de MaquinaEstadosTarjeta (RD-04). Todas las fechas están en UTC (RD-11).

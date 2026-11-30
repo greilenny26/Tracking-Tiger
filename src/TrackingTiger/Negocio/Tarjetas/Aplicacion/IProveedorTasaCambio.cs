@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
 // Origen de las tasas de cambio. Separarlo permite probar las compras en otra moneda sin llamar a internet.
 public interface IProveedorTasaCambio

@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 // Un intento de compra con una tarjeta (simula lo que llega de la red de pago). Queda registrado
 // tanto si se aprueba como si se declina; las declinaciones recientes alimentan la regla de ráfaga.

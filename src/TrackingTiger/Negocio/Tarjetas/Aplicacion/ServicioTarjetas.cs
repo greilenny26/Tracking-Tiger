@@ -6,8 +6,9 @@ using Tracking_Tiger.Core.Correo.Aplicacion;
 using Tracking_Tiger.Core.Notificaciones.Aplicacion;
 using Tracking_Tiger.Core.Permisos.Aplicacion;
 using Tracking_Tiger.Core.Persistencia;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
 // Lógica del módulo Tarjetas (RD-02). Quién puede llamar a cada operación lo declara CatalogoOperaciones;
 // los ids de usuario llegan siempre de la sesión del servidor. Los cambios de estado los decide

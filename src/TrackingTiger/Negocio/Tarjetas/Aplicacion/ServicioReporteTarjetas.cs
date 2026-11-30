@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Persistencia;
 using Tracking_Tiger.Core.Reportes.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
 // Reporte del negocio (RF-REP-02, 03): ¿en qué comercios se concentran las compras declinadas y cuánto
 // dinero representan? Sirve para decidir qué comercios revisar por posible fraude.

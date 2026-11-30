@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 // Quién ejecuta una transición de la tarjeta: el propio sistema (sin id) o un agente de fraude (con su id).
 public enum EjecutorTarjeta

@@ -14,7 +14,8 @@ using Tracking_Tiger.Core.Permisos.Aplicacion;
 using Tracking_Tiger.Core.Persistencia;
 using Tracking_Tiger.Core.Reportes.Aplicacion;
 using Tracking_Tiger.Core.Web;
-using Tracking_Tiger.Negocio.Tarjetas;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Infraestructura;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.Reportes.Aplicacion;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Api;
 
 // Reporte del módulo Tarjetas. RF-REP-04: resume transacciones de todas las tarjetas, así que solo
 // el Administrador puede pedirlo (ver CatalogoOperaciones).

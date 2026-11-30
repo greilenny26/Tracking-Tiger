@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
+using Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Infraestructura;
 
 // Mapeo de HistorialEstadoTarjeta. El Core lo aplica con ApplyConfigurationsFromAssembly sin nombrarlo (RD-03).
 public sealed class ConfiguracionHistorialEstadoTarjeta : IEntityTypeConfiguration<HistorialEstadoTarjeta>

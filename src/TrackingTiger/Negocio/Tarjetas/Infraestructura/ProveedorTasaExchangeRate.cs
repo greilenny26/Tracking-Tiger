@@ -2,8 +2,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Tracking_Tiger.Negocio.Tarjetas.Aplicacion;
 
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Infraestructura;
 
 // Implementación de IProveedorTasaCambio con ExchangeRate-API. Es el único lugar del proyecto que habla con esa API.
 // La clave se envía en la cabecera Authorization y no en la URL: el registro de HttpClient escribe la URL en los logs.

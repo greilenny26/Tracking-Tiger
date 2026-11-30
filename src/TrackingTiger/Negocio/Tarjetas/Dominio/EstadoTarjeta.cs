@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 // RF-NEG-03: ÚNICO lugar donde se declaran los estados de una tarjeta (4 estados).
 // Las transiciones permitidas están en MaquinaEstadosTarjeta (RD-04).

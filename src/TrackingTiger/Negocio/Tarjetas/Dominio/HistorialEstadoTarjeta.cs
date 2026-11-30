@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Negocio.Tarjetas;
+namespace Tracking_Tiger.Negocio.Tarjetas.Dominio;
 
 // Una transición aplicada a una tarjeta: de qué estado a cuál, quién la disparó, por qué y cuándo.
 // Solo se agregan filas; nunca se editan ni se borran. Lo crea MaquinaEstadosTarjeta al aplicar una transición.
