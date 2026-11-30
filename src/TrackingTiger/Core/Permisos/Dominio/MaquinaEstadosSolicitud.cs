@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Dominio;
 
 // Quién ejecuta una transición: un Administrador (con su id) o el propio sistema (sin id).
 public enum Ejecutor

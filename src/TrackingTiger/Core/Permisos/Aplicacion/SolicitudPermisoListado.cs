@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Aplicacion;
 
 // Fila de una solicitud de permiso en las respuestas de la API (RF-GP-02). Todas las fechas en UTC.
 public sealed record SolicitudPermisoListado(

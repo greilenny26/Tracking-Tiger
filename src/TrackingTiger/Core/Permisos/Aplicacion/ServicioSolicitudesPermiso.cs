@@ -6,9 +6,10 @@ using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo.Aplicacion;
 using Tracking_Tiger.Core.Notificaciones.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Aplicacion;
 
 // Lógica de Gestión de permisos (RD-02). Quién puede ejecutar cada operación lo decide
 // CatalogoOperaciones; los ids de usuario llegan siempre de la sesión del servidor, nunca del cliente.

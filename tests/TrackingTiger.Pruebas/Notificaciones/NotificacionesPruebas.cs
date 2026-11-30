@@ -3,7 +3,7 @@ using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.Correo.Aplicacion;
 using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Notificaciones.Aplicacion;
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
 using Tracking_Tiger.Negocio.Tarjetas;
 using TrackingTiger.Pruebas.Tarjetas;
 

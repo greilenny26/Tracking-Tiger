@@ -2,8 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
 
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Api;
 
 // Endpoints de Gestión de permisos. Solo traducen HTTP ↔ servicio (RD-02).
 // Quién puede ejecutar cada acción se declara en CatalogoOperaciones (RF-CA-05, RD-06), nunca aquí.

@@ -10,7 +10,7 @@ using Tracking_Tiger.Core.Correo.Infraestructura;
 using Tracking_Tiger.Core.Documentos.Aplicacion;
 using Tracking_Tiger.Core.Documentos.Infraestructura;
 using Tracking_Tiger.Core.Notificaciones.Aplicacion;
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
 using Tracking_Tiger.Core.Persistencia;
 using Tracking_Tiger.Core.Reportes;
 using Tracking_Tiger.Core.Web;

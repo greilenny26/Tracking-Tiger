@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Dominio;
 
 // RF-GP-05: el permiso que recibe un usuario cuando se aprueba su solicitud. Le deja ejecutar UNA operación
 // del catálogo hasta FechaVencimiento; después queda revocado solo, sin que nadie intervenga.

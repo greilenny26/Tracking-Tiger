@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Correo.Aplicacion;
 using Tracking_Tiger.Core.Notificaciones.Aplicacion;
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
 using Tracking_Tiger.Negocio.Tarjetas;
 
 namespace TrackingTiger.Pruebas.Tarjetas;

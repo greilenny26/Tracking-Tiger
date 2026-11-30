@@ -9,7 +9,8 @@ using Tracking_Tiger.Core.ControlAcceso.Infraestructura;
 using Tracking_Tiger.Core.Correo.Aplicacion;
 using Tracking_Tiger.Core.Documentos.Aplicacion;
 using Tracking_Tiger.Core.Documentos.Dominio;
-using Tracking_Tiger.Core.Permisos;
+using Tracking_Tiger.Core.Permisos.Aplicacion;
+using Tracking_Tiger.Core.Permisos.Dominio;
 using Tracking_Tiger.Core.Reportes;
 
 namespace TrackingTiger.Pruebas.Auditoria;

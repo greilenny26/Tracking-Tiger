@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Aplicacion;
 
 public enum EstadoCreacionSolicitud
 {

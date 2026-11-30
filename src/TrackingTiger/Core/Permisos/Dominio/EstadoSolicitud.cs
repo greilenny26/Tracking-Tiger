@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Dominio;
 
 // ÚNICO lugar donde se declaran los estados de una solicitud de permiso.
 // Las transiciones permitidas están en MaquinaEstadosSolicitud (RD-04).

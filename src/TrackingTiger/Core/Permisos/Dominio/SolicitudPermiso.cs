@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Permisos;
+namespace Tracking_Tiger.Core.Permisos.Dominio;
 
 // Solicitud de permiso (pieza 2, Gestión de permisos). Un usuario pide poder ejecutar una operación
 // del catálogo (PermisoSolicitado). Su estado solo cambia a través de MaquinaEstadosSolicitud (RD-04).
