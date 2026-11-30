@@ -42,6 +42,7 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | N-07a | RF-NOT-03 | Un agente cuya última acción sobre la tarjeta fue hace más de 48 horas | la tarjeta pasa a BloqueoSuave | ese agente no recibe notificación |
 | N-07b | RF-NOT-03 | Una tarjeta sobre la que ningún agente actuó en las últimas 48 horas | pasa a BloqueoSuave | el cambio de estado se completa y no se crea ninguna notificación ni correo |
 | N-07c | RF-NOT-03 | Un agente que actuó varias veces sobre la tarjeta en las últimas 48 horas | la tarjeta pasa a BloqueoSuave | recibe una sola notificación |
+| N-07d | RF-NOT-03 | Una tarjeta Activa con un agente reciente y dos declinaciones (H-02) | llegan varias declinaciones al mismo tiempo y completan la ráfaga | el historial tiene un solo cambio a BloqueoSuave, el agente recibe una sola notificación y todas las transacciones quedan registradas; dos compras simultáneas nunca superan el crédito |
 | N-08 | RF-NOT-04 | Un usuario con una notificación leída y otra sin leer | consulta `GET /api/notificaciones` | ve ambas, cada una con `leida` correcto; con `?leida=false` ve solo la no leída |
 | N-09 | RF-NOT-04 | Dos usuarios con notificaciones | uno consulta las suyas | no aparece ninguna del otro, aunque sea Administrador |
 | N-10 | RF-NOT-05 | Una notificación propia sin leer | su destinatario la marca | responde 200 y queda leída; marcarla otra vez responde 200 y sigue leída |

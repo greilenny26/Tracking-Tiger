@@ -70,7 +70,13 @@ public sealed class ServicioTarjetas
     // MinutosVentanaRafaga minutos, el sistema la pasa a BloqueoSuave. En una tarjeta bloqueada las transacciones
     // se declinan, pero el estado no cambia por eso. Sin moneda, la compra es en DOP; en otra moneda se convierte a
     // DOP con la tasa del día, y si la tasa no se puede obtener la operación se rechaza sin registrar nada.
-    public async Task<ResultadoOperacionTarjeta> RegistrarTransaccionAsync(int tarjetaId, decimal? monto, string? comercio, string? moneda = null)
+    // H-02: si otra transacción cambió la tarjeta mientras tanto (su estado o su consumo), se repite con los datos
+    // nuevos: así una ráfaga simultánea bloquea y avisa una sola vez, y dos compras no se pasan del crédito.
+    public Task<ResultadoOperacionTarjeta> RegistrarTransaccionAsync(int tarjetaId, decimal? monto, string? comercio, string? moneda = null) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => RegistrarTransaccionUnaVezAsync(tarjetaId, monto, comercio, moneda),
+            TarjetaOcupada);
+
+    private async Task<ResultadoOperacionTarjeta> RegistrarTransaccionUnaVezAsync(int tarjetaId, decimal? monto, string? comercio, string? moneda)
     {
         if (monto is null || monto <= 0 || monto > MontoMaximo)
             return ResultadoOperacionTarjeta.DatoInvalido($"monto es obligatorio, mayor que 0 y como máximo {MontoMaximo}.");
@@ -203,7 +209,17 @@ public sealed class ServicioTarjetas
 
     // Carga la tarjeta, comprueba que quien actúa es un agente (Estándar) y le pide la transición a la máquina de
     // estados. Si la máquina la rechaza, no se guarda nada y la tarjeta no cambia.
-    private async Task<ResultadoOperacionTarjeta> CambiarEstadoAsync(int tarjetaId, int agenteId,
+    // H-02, la misma causa: dos agentes que actúan a la vez sobre la tarjeta. El segundo se repite y la máquina de
+    // estados decide con el estado nuevo.
+    private Task<ResultadoOperacionTarjeta> CambiarEstadoAsync(int tarjetaId, int agenteId,
+        EstadoTarjeta? desdeEsperado, EstadoTarjeta hacia, string? nota) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => CambiarEstadoUnaVezAsync(tarjetaId, agenteId, desdeEsperado, hacia, nota),
+            TarjetaOcupada);
+
+    private static ResultadoOperacionTarjeta TarjetaOcupada() =>
+        ResultadoOperacionTarjeta.NoPermitida("La tarjeta está recibiendo otras operaciones al mismo tiempo. Inténtalo de nuevo.");
+
+    private async Task<ResultadoOperacionTarjeta> CambiarEstadoUnaVezAsync(int tarjetaId, int agenteId,
         EstadoTarjeta? desdeEsperado, EstadoTarjeta hacia, string? nota)
     {
         if (nota is not null && nota.Trim().Length > LargoMaximoNota)
