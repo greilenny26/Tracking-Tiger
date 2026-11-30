@@ -87,11 +87,13 @@ public class ContextoDatos : DbContext
             usuario.Property(u => u.Correo).IsRequired().HasMaxLength(320);
             usuario.Property(u => u.HashContrasena).IsRequired();
             usuario.Property(u => u.Activo).IsRequired();
-            usuario.Property(u => u.Desactivado).IsRequired().HasDefaultValue(false);
+            // A-09d: el estado y el rol son tokens de concurrencia: dos administradores que cambian al mismo usuario
+            // a la vez no pueden pisarse ni dejar dos registros de auditoría (ServicioAdministracionUsuarios repite).
+            usuario.Property(u => u.Desactivado).IsRequired().HasDefaultValue(false).IsConcurrencyToken();
             usuario.Property(u => u.IntentosFallidos).IsRequired().HasDefaultValue(0);
             usuario.Property(u => u.BloqueadoHasta);
             // RF-CA-04: se guarda como texto ("Administrador" / "Estandar"), legible en DB Browser.
-            usuario.Property(u => u.Rol).IsRequired().HasConversion<string>().HasMaxLength(20);
+            usuario.Property(u => u.Rol).IsRequired().HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
             usuario.Property(u => u.FechaCreacion).IsRequired();
             // RF-CA-01: la base rechaza un segundo usuario con el mismo correo.
             usuario.HasIndex(u => u.Correo).IsUnique();
@@ -194,7 +196,8 @@ public class ContextoDatos : DbContext
             documento.Property(d => d.Tamano).IsRequired();
             documento.Property(d => d.FechaSubida).IsRequired();
             documento.Property(d => d.RutaAlmacenamiento).IsRequired().HasMaxLength(200);
-            documento.Property(d => d.Eliminado).IsRequired().HasDefaultValue(false);
+            // A-09d: token de concurrencia, para que dos eliminaciones simultáneas no dejen dos registros de auditoría.
+            documento.Property(d => d.Eliminado).IsRequired().HasDefaultValue(false).IsConcurrencyToken();
             documento.Property(d => d.FechaEliminacion);
             // RF-DOC-02: cada usuario lista los suyos.
             documento.HasIndex(d => d.UsuarioId);

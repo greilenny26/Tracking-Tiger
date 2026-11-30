@@ -76,6 +76,8 @@ public static class AccionesAuditadas
     public const string RestablecerContrasena = "RestablecerContrasena";
     public const string ForzarRestablecimiento = "ForzarRestablecimiento";
     public const string CambiarContrasenaPropia = "CambiarContrasenaPropia";
+    public const string DesactivarUsuario = "DesactivarUsuario";
+    public const string ReactivarUsuario = "ReactivarUsuario";
 
     // RF-AUD-05: se guarda quién lo inició, nunca la contraseña ni el código.
     public const string IniciadoPorUsuario = "Iniciado por: Usuario";

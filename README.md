@@ -220,8 +220,40 @@ Criterios completos en `docs/criterios-auditoria.md`. Cada acción de la tabla d
 | `RestablecerContrasena` (RF-AUD-05) | `POST /api/auth/restablecer` con un código válido | `Iniciado por: Usuario` → `Contraseña reemplazada` |
 | `ForzarRestablecimiento` (RF-AUD-05) | `POST /api/usuarios/{id}/forzar-restablecimiento` | `Iniciado por: Administrador` → `Restablecimiento obligatorio` |
 | `CambiarContrasenaPropia` (RF-AUD-05) | `POST /api/auth/cambiar-contrasena` | `Iniciado por: Usuario` → `Contraseña reemplazada` |
+| `DesactivarUsuario` (RF-AUD-04, RF-CA-20) | `POST /api/usuarios/{id}/desactivar` | `Activo` → `Desactivado` |
+| `ReactivarUsuario` (RF-AUD-04, RF-CA-20) | `POST /api/usuarios/{id}/reactivar` | `Desactivado` → `Activo` |
 
 Nunca se guardan contraseñas, hashes ni códigos (RF-AUD-05).
+
+Una operación que no cambia nada (el mismo rol, desactivar a alguien ya desactivado, reactivar a alguien activo) responde 200 y **no** deja registro. Si dos peticiones cambian a la vez el mismo usuario o documento, queda un solo registro con el valor anterior real.
+
+### Paso a paso: provocar cada evento
+
+Con `docker compose up --build` en marcha y el Administrador de `.env`. Las peticiones exactas están en `docs/pruebas.http`, sección «Asignación 4». Los correos (activación y código de recuperación) se leen con `docker compose logs correo`.
+
+1. **Registrar y activar dos usuarios Estándar** (`ana` y `luis`): `POST /api/auth/registro` y el enlace de activación de `docker compose logs correo`.
+2. **Aprobar y rechazar:** como `ana`, `POST /api/permisos/solicitudes` con `{"permiso":"levantar-bloqueo-total"}` y otra con `{"permiso":"listar-usuarios"}`. Como Administrador, `POST .../{id}/aprobar` con `{"minutosVigencia":60}` y `POST .../{id}/rechazar` con `{"motivo":"No corresponde"}`.
+3. **Subir y eliminar un documento:** como `ana`, `curl -F "archivo=@archivo.txt" -H "Authorization: Bearer ANA" http://localhost:5000/api/documentos` y luego `DELETE /api/documentos/{id}`.
+4. **Cambiar rol, desactivar y reactivar:** como Administrador, `PUT /api/usuarios/{idLuis}/rol` con `{"rol":"Administrador"}`, `POST /api/usuarios/{idLuis}/desactivar` y `POST /api/usuarios/{idLuis}/reactivar`.
+5. **Restablecimiento forzado por el Administrador:** `POST /api/usuarios/{idAna}/forzar-restablecimiento`.
+6. **Restablecimiento iniciado por el propio usuario:** `POST /api/auth/recuperar` con `{"correo":"ana@ejemplo.test"}`, copiar el código de `docker compose logs correo` y `POST /api/auth/restablecer` con `{"codigo":"...","nuevaContrasena":"..."}`.
+7. **Consultar:** `GET /api/auditoria` como Administrador muestra los 9 registros, del más reciente al más antiguo. Ninguno contiene la contraseña ni el código.
+
+### El historial sobrevive a reiniciar (RD-09)
+
+```
+docker compose down
+docker compose up -d
+```
+
+Sin `-v`, el volumen `basedatos` conserva la base: `GET /api/auditoria` devuelve los mismos registros. Al arrancar, la aplicación libera el candado de migraciones de EF Core si un proceso quedó cortado a la mitad (ver `Core/Persistencia/PreparacionBaseDatos.cs`); los procesos auxiliares (`enviar-correos`) no migran.
+
+### Decisiones de diseño
+
+- **Dónde se escribe el registro:** en el mismo servicio de Aplicacion que hace el cambio, y en el **mismo guardado** (`SaveChanges`, una transacción). Si el cambio falla no queda registro, y si el registro no se puede guardar el cambio tampoco. Así no puede quedar un cambio sin su registro.
+- **Valor anterior y nuevo:** texto legible, el mismo que vería una persona (`Pendiente` → `Aplicada`, `Estándar` → `Administrador`, `Activo` → `Desactivado`). Para contraseñas solo se guarda quién lo inició (`Iniciado por: Usuario` o `Administrador`), nunca el valor. Una operación sin cambio no deja registro.
+- **Inmutable:** `RegistroAuditoria` no tiene métodos para cambiarse, `/api/auditoria` solo tiene `GET` y `ContextoDatos` rechaza al guardar cualquier registro modificado o borrado.
+- **El Core no depende del negocio (RD-03):** la auditoría es una pieza del Core (`Core/Auditoria`). Las acciones auditadas son del Core (permisos, documentos, usuarios); la entidad es un texto (`EntidadesAuditadas`), así que el negocio podría auditar sus propias entidades sin que el Core lo conozca.
 
 ### Consultar (RF-AUD-07)
 
@@ -537,7 +569,17 @@ Las pruebas del módulo de negocio están en `tests/TrackingTiger.Pruebas/Tarjet
 - `MaquinaEstadosTarjetaPruebas.cs` ejercita `MaquinaEstadosTarjeta` directamente, sin base de datos: una prueba por cada fila de las tablas de `docs/maquina-de-estados.md`, el estado terminal y las condiciones.
 - `IntegracionTarjetasPermisosPruebas.cs` es la prueba de integración: usa `ServicioTarjetas` y `ServicioSolicitudesPermiso` **reales** (sin dobles) sobre una base SQLite en memoria. Verifica las dos caras: levantar un Bloqueo Total se rechaza mientras la solicitud no está aprobada (pendiente o rechazada) y se permite después de que un Administrador la aprueba.
 
-Las pruebas de Auditoría están en `tests/TrackingTiger.Pruebas/Auditoria/AuditoriaPruebas.cs`: cada una lleva en su comentario el criterio (A-01 a A-23) de `docs/criterios-auditoria.md` que verifica.
+Las pruebas de Auditoría están en `tests/TrackingTiger.Pruebas/Auditoria/`: cada una lleva en su comentario el criterio de `docs/criterios-auditoria.md` que verifica.
+
+| Asignación 4 | Pruebas |
+|---|---|
+| RF-AUD-02 — resolución de solicitudes | `Aprobar_RegistraQuienAproboConTodosLosDatos`, `Rechazar_RegistraElMotivo` |
+| RF-AUD-03 — subida y eliminación de documentos | `SubirYEliminarDocumento_GeneranUnRegistroCadaUno`, `EliminarMientrasOtraPeticionLoElimina_NoDejaUnSegundoRegistro` |
+| RF-AUD-04 — rol, desactivación y reactivación | `CambiarRol_RegistraElRolAnteriorYElNuevo`, `Desactivar_RegistraQuienLoHizoYElEstadoAnteriorYElNuevo`, `Reactivar_RegistraQuienLoHizoYElEstadoAnteriorYElNuevo`, `OperacionSinCambio_RespondeExitoSinCrearRegistro`, `CambioSimultaneoDelMismoUsuario_NoDejaUnSegundoRegistroConUnValorAnteriorFalso` |
+| RF-AUD-05 — restablecimiento propio y forzado | `RestablecerConCodigo_LoRegistraComoIniciadoPorElUsuarioSinGuardarSecretos`, `ForzarRestablecimiento_LoRegistraComoIniciadoPorElAdministrador`, `CambiarContrasenaPropia_LoRegistraComoIniciadoPorElUsuario` |
+| RF-AUD-06 — sin edición ni borrado | `LaAuditoriaSoloTieneOperacionesDeConsulta`, `ModificarOBorrarUnRegistro_SeRechazaYElRegistroNoCambia` |
+| RF-AUD-07 — solo el Administrador consulta | `ConsultarHistorial_ComoEstandar_SeRechazaCon403`, `ConsultarHistorial_ComoAdministrador_PasaElFiltro`, `ConsultarHistorial_SinSesion_PideAutenticarse`, `Consulta_FiltraPorUsuarioYPorEntidad`, `Consulta_FiltraPorRangoDeDiasIncluyendoElUltimoSegundo` |
+| RD-09 — arrancar tras un corte | `CandadoQueQuedoTomado_SeLiberaAlIniciarElServidor` |
 
 Cada prueba crea sus propios datos, así que son independientes y pasan en cualquier orden; cada una marca sus fases `Preparar`, `Actuar` y `Verificar` y lleva un comentario con el requisito o la fila de la tabla que verifica.
 

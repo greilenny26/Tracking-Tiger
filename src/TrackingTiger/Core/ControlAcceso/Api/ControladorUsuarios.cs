@@ -69,7 +69,11 @@ public sealed class ControladorUsuarios : ControllerBase
     [HttpPost("{id:int}/reactivar")]
     public async Task<IActionResult> Reactivar(int id)
     {
-        var resultado = await _servicio.ReactivarAsync(id);
+        // El id de quien reactiva sale de la sesión (claim del servidor), para la auditoría (RF-AUD-04).
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idSolicitante))
+            return Unauthorized(new { mensaje = "Sesión no válida o vencida." });
+
+        var resultado = await _servicio.ReactivarAsync(id, idSolicitante);
 
         return resultado.Estado switch
         {

@@ -77,13 +77,28 @@ builder.Services.AddScoped<ServicioConsultaAuditoria>();
 
 var app = builder.Build();
 
-// Paso único de arranque (RD-09): aplica las migraciones pendientes antes de cualquier punto de entrada
-// (servidor web, encolar-prueba, enviar-correos). Con un clon nuevo crea la base de datos desde cero;
-// si ya está al día, no hace nada.
+// Paso único de arranque (RD-09). El servidor web y crear-admin aplican las migraciones pendientes: con un clon
+// nuevo crean la base de datos desde cero; si ya está al día, no hacen nada. Los procesos auxiliares
+// (encolar-prueba, enviar-correos) no migran: solo comprueban que la base esté al día (ver PreparacionBaseDatos).
+var esProcesoAuxiliar = args.Length > 0 && args[0] is "encolar-prueba" or "enviar-correos";
 try
 {
     using var alcanceMigracion = app.Services.CreateScope();
-    alcanceMigracion.ServiceProvider.GetRequiredService<ContextoDatos>().Database.Migrate();
+    var contextoInicial = alcanceMigracion.ServiceProvider.GetRequiredService<ContextoDatos>();
+
+    if (esProcesoAuxiliar)
+    {
+        if (!PreparacionBaseDatos.EstaAlDia(contextoInicial))
+        {
+            Console.WriteLine("La base de datos todavía no está preparada. Inicia primero la aplicación (dotnet run o docker compose up).");
+            Environment.ExitCode = 1;
+            return;
+        }
+    }
+    else if (args.Length > 0 && args[0] == "crear-admin")
+        contextoInicial.Database.Migrate();
+    else
+        PreparacionBaseDatos.PrepararAlIniciarServidor(contextoInicial);
 }
 catch (Exception)
 {

@@ -38,7 +38,7 @@ public sealed class ServicioAdministracionUsuarios
 
     // RF-CA-08: cambia el rol de un usuario. Surte efecto en la siguiente petición de ese usuario,
     // porque FiltroAutorizacionOperaciones lee el rol de la base en cada petición.
-    public async Task<ResultadoCambioRol> CambiarRolAsync(int usuarioId, string? rolSolicitado, int idSolicitante)
+    private async Task<ResultadoCambioRol> CambiarRolUnaVezAsync(int usuarioId, string? rolSolicitado, int idSolicitante)
     {
         // El id de quien pide la operación viene de la sesión del servidor, nunca del cliente.
         if (usuarioId == idSolicitante)
@@ -60,6 +60,10 @@ public sealed class ServicioAdministracionUsuarios
             return ResultadoCambioRol.NoEncontrado();
 
         var rolAnterior = usuario.Rol;
+        // A-09c: si ya tiene ese rol no cambia nada, así que no hay nada que guardar ni auditar.
+        if (rolAnterior == Enum.Parse<Rol>(nombre))
+            return ResultadoCambioRol.Cambiado(Listado(usuario));
+
         usuario.CambiarRol(Enum.Parse<Rol>(nombre));
 
         // RF-AUD-04: rol anterior y nuevo, en el mismo guardado que el cambio.
@@ -71,30 +75,31 @@ public sealed class ServicioAdministracionUsuarios
             usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo));
     }
 
-    // RF-CA-20: desactiva al usuario y revoca TODAS sus sesiones abiertas en una sola transacción:
-    // o quedan ambas cosas o ninguna. Desde la siguiente petición sus credenciales dejan de servir
-    // (el esquema de sesión rechaza sesiones revocadas y usuarios inactivos) y no puede iniciar sesión.
-    public async Task<ResultadoDesactivacion> DesactivarAsync(int usuarioId, int idSolicitante)
+    // RF-CA-20: desactiva al usuario y revoca TODAS sus sesiones abiertas en un solo guardado (una transacción):
+    // o quedan ambas cosas, con su registro de auditoría, o ninguna. Desde la siguiente petición sus credenciales
+    // dejan de servir (el esquema de sesión rechaza sesiones revocadas y usuarios inactivos) y no puede iniciar sesión.
+    private async Task<ResultadoDesactivacion> DesactivarUnaVezAsync(int usuarioId, int idSolicitante)
     {
         // RF-CA-20: el id de quien pide la operación viene de la sesión del servidor, nunca del cliente.
-        // Se compara antes de tocar nada: si es la propia cuenta no se abre la transacción ni se revoca nada.
+        // Se compara antes de tocar nada: si es la propia cuenta no se revoca nada.
         if (usuarioId == idSolicitante)
             return ResultadoDesactivacion.PropioUsuario();
-
-        await using var transaccion = await _contexto.Database.BeginTransactionAsync();
 
         var usuario = await _contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == usuarioId);
         if (usuario is null)
             return ResultadoDesactivacion.NoEncontrado();
 
+        // A-09c: ya estaba desactivado (y sus sesiones, revocadas): no hay nada que guardar ni auditar.
+        if (usuario.Desactivado)
+            return ResultadoDesactivacion.Desactivado(Listado(usuario));
+
         usuario.Desactivar();
+        foreach (var sesion in await _contexto.SesionesUsuario.Where(s => s.UsuarioId == usuarioId && !s.Revocada).ToListAsync())
+            sesion.Revocar();
+        // RF-AUD-04, RF-CA-20: quién desactivó a quién, en el mismo guardado que la desactivación.
+        _contexto.RegistrosAuditoria.Add(RegistroAuditoria.Crear(idSolicitante, AccionesAuditadas.DesactivarUsuario,
+            EntidadesAuditadas.Usuario, usuario.Id, "Activo", "Desactivado", _reloj.AhoraUtc));
         await _contexto.SaveChangesAsync();
-
-        await _contexto.SesionesUsuario
-            .Where(s => s.UsuarioId == usuarioId && !s.Revocada)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Revocada, true));
-
-        await transaccion.CommitAsync();
 
         return ResultadoDesactivacion.Desactivado(new UsuarioListado(
             usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo));
@@ -102,7 +107,8 @@ public sealed class ServicioAdministracionUsuarios
 
     // RF-CA-20: reactiva al usuario. Las sesiones revocadas al desactivarlo siguen revocadas
     // (el esquema de sesión las rechaza siempre); para entrar debe iniciar sesión de nuevo.
-    public async Task<ResultadoReactivacion> ReactivarAsync(int usuarioId)
+    // RF-AUD-04: idSolicitante es el Administrador de la sesión, para registrar quién reactivó.
+    private async Task<ResultadoReactivacion> ReactivarUnaVezAsync(int usuarioId, int idSolicitante)
     {
         var usuario = await _contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == usuarioId);
         if (usuario is null)
@@ -112,10 +118,39 @@ public sealed class ServicioAdministracionUsuarios
         if (!usuario.Activo && !usuario.Desactivado)
             return ResultadoReactivacion.SinActivarPorCorreo();
 
+        // A-09c: ya estaba activo: no hay nada que guardar ni auditar.
+        if (!usuario.Desactivado)
+            return ResultadoReactivacion.Reactivado(Listado(usuario));
+
         usuario.Reactivar();
+        // RF-AUD-04, RF-CA-20: quién reactivó a quién, en el mismo guardado que la reactivación.
+        _contexto.RegistrosAuditoria.Add(RegistroAuditoria.Crear(idSolicitante, AccionesAuditadas.ReactivarUsuario,
+            EntidadesAuditadas.Usuario, usuario.Id, "Desactivado", "Activo", _reloj.AhoraUtc));
         await _contexto.SaveChangesAsync();
 
         return ResultadoReactivacion.Reactivado(new UsuarioListado(
             usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo));
     }
+
+    private static UsuarioListado Listado(Usuario usuario) =>
+        new(usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.Activo);
+
+    // A-09d (RF-AUD-04): si otra petición cambió al mismo usuario entre la lectura y el guardado (su rol o si está
+    // desactivado son tokens de concurrencia), la operación se repite con el estado nuevo. Así queda un solo
+    // registro y su valor anterior es el real. Con el estado nuevo, repetir el mismo cambio no audita nada (A-09c).
+    public Task<ResultadoCambioRol> CambiarRolAsync(int usuarioId, string? rolSolicitado, int idSolicitante) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => CambiarRolUnaVezAsync(usuarioId, rolSolicitado, idSolicitante),
+            UsuarioOcupado<ResultadoCambioRol>);
+
+    public Task<ResultadoDesactivacion> DesactivarAsync(int usuarioId, int idSolicitante) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => DesactivarUnaVezAsync(usuarioId, idSolicitante),
+            UsuarioOcupado<ResultadoDesactivacion>);
+
+    public Task<ResultadoReactivacion> ReactivarAsync(int usuarioId, int idSolicitante) =>
+        ReintentoConcurrencia.EjecutarAsync(_contexto, () => ReactivarUnaVezAsync(usuarioId, idSolicitante),
+            UsuarioOcupado<ResultadoReactivacion>);
+
+    // Cinco choques seguidos con otras peticiones: el manejador global responde un error genérico (RD-08).
+    private static T UsuarioOcupado<T>() =>
+        throw new InvalidOperationException("El usuario recibió demasiados cambios simultáneos.");
 }
