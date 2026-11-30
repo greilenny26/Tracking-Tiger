@@ -28,7 +28,12 @@ dotnet test
 No necesita variables de entorno ni la aplicación levantada. Las peticiones manuales están en `docs/pruebas.http`.
 
 ## Estructura
-- `src/TrackingTiger/Core/<Pieza>/`: una carpeta por pieza del Core.
+- `src/TrackingTiger/Core/<Pieza>/<Capa>/`: una carpeta por pieza del Core y, dentro, una por capa: `Api`,
+  `Aplicacion`, `Dominio` e `Infraestructura` (ver `docs/adr/0002-capas-por-modulo.md`). Lo mismo en `Negocio/Tarjetas/`.
+  `Comun`, `Persistencia` y `Web` son compartidas y no tienen capas.
+- Dependencias permitidas: Api → Aplicacion → Dominio; Infraestructura → Aplicacion y Dominio. El Dominio no usa
+  EF Core, ASP.NET Core ni la base de datos. Toda clase nueva va en la capa que le corresponde, con el namespace
+  de su carpeta. `Arquitectura/CapasPruebas.cs` lo comprueba en cada `dotnet test`.
 - `src/TrackingTiger/Negocio/Tarjetas/`: módulo de negocio. El Core NUNCA referencia a Negocio (RD-03).
 - `src/TrackingTiger/Migrations/`: migraciones de EF Core, se aplican solas al iniciar.
 - `tests/TrackingTiger.Pruebas/`: pruebas, una carpeta por pieza.
@@ -37,7 +42,7 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 ## Convenciones de código
 - Clases, métodos, propiedades, mensajes al usuario y comentarios en español.
 - La lógica de negocio no va en los controladores (RD-02).
-- Quién puede ejecutar cada operación se declara solo en `Core/ControlAcceso/CatalogoOperaciones.cs`
+- Quién puede ejecutar cada operación se declara solo en `Core/ControlAcceso/Aplicacion/CatalogoOperaciones.cs`
   y se valida en el servidor (RF-CA-05, RD-06).
 - El id del usuario sale siempre de la sesión, nunca de la petición.
 - Toda fecha se toma de `IReloj`, en UTC (RD-11). Al leerla de la base también sale en UTC: no quitar el

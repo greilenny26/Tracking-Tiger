@@ -121,7 +121,7 @@
 ### ------------------------------------------------------------
 ### RF-CA-02 — Contraseña guardada con hash y sal (servicio, sin endpoint todavía)
 ### ------------------------------------------------------------
-# Servicio: Core/ControlAcceso/HasherContrasenasPbkdf2.cs (PBKDF2-HMAC-SHA256, 600 000
+# Servicio: Core/ControlAcceso/Infraestructura/HasherContrasenasPbkdf2.cs (PBKDF2-HMAC-SHA256, 600 000
 # iteraciones, sal aleatoria de 16 bytes por contraseña, hash de 32 bytes).
 # Se prueba de punta a punta cuando exista el registro; entonces, en DB Browser:
 #
@@ -135,7 +135,7 @@
 ### ------------------------------------------------------------
 ### RD-07 — Validación del formato del correo (validador, sin endpoint todavía)
 ### ------------------------------------------------------------
-# Validador: Core/ControlAcceso/ValidadorCorreo.cs. Nunca lanza; devuelve ResultadoValidacion.
+# Validador: Core/ControlAcceso/Dominio/ValidadorCorreo.cs. Nunca lanza; devuelve ResultadoValidacion.
 # Se prueba de punta a punta con el registro, enviando estos valores en "correo":
 #
 #   null, "" o "   "                      → "El correo es obligatorio."
@@ -148,7 +148,7 @@
 ### ------------------------------------------------------------
 ### RF-CA-14 — Política mínima de contraseña (validador, sin endpoint todavía)
 ### ------------------------------------------------------------
-# Validador: Core/ControlAcceso/PoliticaContrasena.cs. Nunca lanza; devuelve ResultadoValidacion.
+# Validador: Core/ControlAcceso/Dominio/PoliticaContrasena.cs. Nunca lanza; devuelve ResultadoValidacion.
 # Se prueba de punta a punta con el registro (y luego con la recuperación y el cambio de
 # contraseña), enviando estos valores en "contrasena":
 #
@@ -681,7 +681,7 @@ Content-Type: application/json
 ### ------------------------------------------------------------
 ### RF-CA-04 — Rol del usuario
 ### ------------------------------------------------------------
-# Roles declarados en un solo lugar: Core/ControlAcceso/Rol.cs (Administrador, Estandar).
+# Roles declarados en un solo lugar: Core/ControlAcceso/Dominio/Rol.cs (Administrador, Estandar).
 # En la base se guardan como texto en Usuarios.Rol.
 
 ### 1. Registro normal
@@ -761,10 +761,10 @@ Content-Type: application/json
 ### ------------------------------------------------------------
 ### RF-CA-05 — Catálogo único de operaciones (quién puede ejecutar cada una)
 ### ------------------------------------------------------------
-# 1) Revisión de código: Core/ControlAcceso/CatalogoOperaciones.cs lista las 6 operaciones:
+# 1) Revisión de código: Core/ControlAcceso/Aplicacion/CatalogoOperaciones.cs lista las 6 operaciones:
 #      registro, activar, reenviar-activacion, login → Publica
 #      yo, logout                                   → Autenticada
-#    Lo aplica un único filtro (Core/ControlAcceso/FiltroAutorizacionOperaciones.cs).
+#    Lo aplica un único filtro (Core/ControlAcceso/Api/FiltroAutorizacionOperaciones.cs).
 #    Buscar "[Authorize]" en el proyecto: no aparece en ningún endpoint.
 #
 # 2) El comportamiento no cambia (repetir los casos existentes):
@@ -1337,7 +1337,7 @@ Content-Type: application/json
 ### ------------------------------------------------------------
 ### RF-NEG-03 / RD-03 — Entidad central del negocio: Tarjeta (revisión y base de datos)
 ### ------------------------------------------------------------
-#   1) Estados en un solo lugar: Negocio/Tarjetas/EstadoTarjeta.cs (Activa, BloqueoSuave, BloqueoTotal, Cancelada).
+#   1) Estados en un solo lugar: Negocio/Tarjetas/Dominio/EstadoTarjeta.cs (Activa, BloqueoSuave, BloqueoTotal, Cancelada).
 #   2) En DB Browser (tras "dotnet run"): tablas Tarjetas (Estado como texto), Transacciones e HistorialEstadosTarjeta.
 #   3) RD-03: "grep -rn Negocio src/TrackingTiger/Core/" no devuelve nada; el Core registra las entidades con
 #      ApplyConfigurationsFromAssembly sin nombrarlas. Solo Program.cs (punto de arranque) registra ServicioTarjetas.
