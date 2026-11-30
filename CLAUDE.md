@@ -84,6 +84,10 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
 2. Cada criterio de `docs/criterios-*.md` que aplique está comprobado.
 3. Cada tarea agrega su caso a `docs/pruebas.http` (petición + resultado esperado como comentario).
 4. Se listan los archivos tocados y cómo probar el cambio.
+5. Se prueban también los casos que los criterios suelen olvidar (Asignación 3): entradas vacías, mal escritas o
+   fuera de rango, una petición sin cuerpo, ningún Administrador activo, dos peticiones simultáneas, un rango de
+   fechas sin datos, un destinatario inválido, una variable de configuración mal escrita y los datos leídos de
+   vuelta de la base.
 
 ## Habilidades disponibles
 - `skills.cmd build`: compila con `dotnet build`.

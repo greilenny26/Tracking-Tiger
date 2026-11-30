@@ -14,18 +14,22 @@ powershell -ExecutionPolicy Bypass -File docs\auditoria-asignacion-3.ps1
 Cada hallazgo indica el bloque del script (`=== N`) donde se ve. Los casos simultáneos dependen del
 momento: la cantidad de duplicados cambia de una ejecución a otra.
 
+Sobre el código corregido ningún hallazgo corregido se reproduce. Al final el script muestra líneas `fail` del
+registro del servidor: son los conflictos de concurrencia que la aplicación detecta y repite (H-01 a H-03); no
+llegan al cliente.
+
 ## Resumen
 
 | N.º | Hallazgo | Requisito o criterio | Gravedad | Bloque | Estado |
 |---|---|---|---|---|---|
-| H-01 | Aprobar y rechazar a la vez: se aceptan las dos | RF-NOT-02, N-05, RD-06 | Alta | 2 | Pendiente |
-| H-02 | Un Bloqueo Suave se registra y se avisa varias veces | RF-NOT-03, N-07, N-07c | Media | 4 | Pendiente |
-| H-03 | Solicitudes simultáneas iguales se crean todas y avisan todas | RF-NOT-01, N-02 | Media | 1 | Pendiente |
-| H-04 | El reporte separa un mismo comercio por mayúsculas o espacios | RF-REP-02, R-02 | Media | 5 | Pendiente |
-| H-05 | Un remitente mal configurado gasta los intentos y deja correos Fallidos | RF-NOT-10, C-05 | Media | 8 | Pendiente |
-| H-06 | La cola acepta destinatarios inválidos y los marca Enviados | RD-07 | Media | 7 | Pendiente |
-| H-07 | Las fechas leídas de la base salen sin zona horaria | RD-11 | Baja | 1, 6 | Pendiente |
-| H-08 | `PUT preferencias` sin cuerpo responde en inglés con `traceId` | RD-07, RD-08 | Baja | 3 | Pendiente |
+| H-01 | Aprobar y rechazar a la vez: se aceptan las dos | RF-NOT-02, N-05, RD-06 | Alta | 2 | Corregido (`git log --grep "H-01"`) |
+| H-02 | Un Bloqueo Suave se registra y se avisa varias veces | RF-NOT-03, N-07, N-07c | Media | 4 | Corregido (`git log --grep "H-02"`) |
+| H-03 | Solicitudes simultáneas iguales se crean todas y avisan todas | RF-NOT-01, N-02 | Media | 1 | Corregido (`git log --grep "H-03"`) |
+| H-04 | El reporte separa un mismo comercio por mayúsculas o espacios | RF-REP-02, R-02 | Media | 5 | Corregido (`git log --grep "H-04"`) |
+| H-05 | Un remitente mal configurado gasta los intentos y deja correos Fallidos | RF-NOT-10, C-05 | Media | 8 | Corregido (`git log --grep "H-05"`) |
+| H-06 | La cola acepta destinatarios inválidos y los marca Enviados | RD-07 | Media | 7 | Corregido (`git log --grep "H-06"`) |
+| H-07 | Las fechas leídas de la base salen sin zona horaria | RD-11 | Baja | 1, 6 | Corregido (`git log --grep "H-07"`) |
+| H-08 | `PUT preferencias` sin cuerpo responde en inglés con `traceId` | RD-07, RD-08 | Baja | 3 | No corregido (ver bitácora) |
 
 ## Hallazgos
 
@@ -108,6 +112,6 @@ momento: la cantidad de duplicados cambia de una ejecución a otra.
 
 ## No probado
 
-- Un sistema sin ningún Administrador activo.
+- Un sistema sin ningún Administrador activo: se agregó el criterio N-01a y su prueba después de la auditoría.
 - Servidor SMTP real, y dos procesadores de correo al mismo tiempo.
 - Registros a las 23:59:59 del día `hasta` (lo cubren las pruebas existentes, no se repitió a mano).

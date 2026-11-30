@@ -572,6 +572,24 @@ Cada prueba crea sus propios datos, así que son independientes y pasan en cualq
 | RF-GP-06 — solo las transiciones de la tabla | `Permitidas_SoloContieneLasTransicionesDeLaTabla`, `Aprobar_SolicitudYaAplicada_SeRechazaYElEstadoNoCambia`, `AprobarAsync_DosVeces_LaSegundaSeRechazaYNadaCambia`, `Aplicar_SolicitudRechazada_SeRechazaYElEstadoNoCambia`, `Aplicar_SolicitudPendiente_SeRechazaYSigueEnPendiente`, `Rechazar_SolicitudAprobada_SeRechazaYElEstadoNoCambia`, `Rechazar_SolicitudAplicada_SeRechazaYElEstadoNoCambia`, `RechazarAsync_SolicitudAplicada_SeRechazaYSigueAplicada` |
 | RF-GP-07 — nadie resuelve su propia solicitud | `Aprobar_PropiaSolicitud_SeRechazaYSigueEnPendiente`, `Rechazar_PropiaSolicitud_SeRechazaYSigueEnPendiente`, `AprobarAsync_AdministradorSobreSuPropiaSolicitud_SeRechazaYSiguePendiente`, `RechazarAsync_AdministradorSobreSuPropiaSolicitud_SeRechazaYSiguePendiente` |
 
+**Regresión de la Asignación 3** (`docs/auditoria-asignacion-3.md`, `docs/bitacora-asignacion-3.md`). Cada prueba falla sobre el código anterior a la corrección de su hallazgo. Las peticiones simultáneas se simulan con `BaseEnMemoria.Simultaneo`, que guarda el cambio de «otra petición» justo antes que la operación probada.
+
+| Hallazgo | Pruebas |
+|---|---|
+| H-01 — aprobar y rechazar a la vez | `Aprobar_MientrasOtraPeticionLaRechaza_NoOtorgaElPermisoNiAvisaLaAprobacion` |
+| H-02 — Bloqueo Suave repetido | `Declinacion_MientrasOtraPeticionYaBloqueo_NoBloqueaNiAvisaOtraVez`, `Compra_MientrasOtraPeticionConsumioElCredito_SeDeclina` |
+| H-03 — solicitudes repetidas simultáneas | `Crear_MientrasOtraPeticionCreaLaMisma_SeRechazaComoYaPendienteSinAvisar` |
+| H-04 — comercio partido en el reporte | `Reporte_UneElMismoComercioConMayusculasOEspaciosDistintos` |
+| H-05 — remitente mal escrito | `RemitenteInvalido_NoSumaIntentos_YElCorreoSiguePendiente` |
+| H-06 — destinatario inválido | `Encolar_DestinatarioInvalido_SeRechazaSinCrearCorreo` |
+| H-07 — fechas sin zona horaria | `FechasLeidasDeLaBase_SiguenEnUtcConLaMismaHora`, `FechasOpcionales_TambienSeLeenEnUtc` |
+
+Para reproducir los hallazgos con la aplicación levantada (puerto 5077 libre, base de datos temporal):
+
+```
+powershell -ExecutionPolicy Bypass -File docs\auditoria-asignacion-3.ps1
+```
+
 ## Defectos
 
 ### Práctica 3 (módulo de negocio)
