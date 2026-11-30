@@ -1,4 +1,5 @@
 using Tracking_Tiger.Core.Comun;
+using Tracking_Tiger.Core.ControlAcceso;
 using Tracking_Tiger.Core.Persistencia;
 
 namespace Tracking_Tiger.Core.Correo;
@@ -59,6 +60,11 @@ public sealed class ColaCorreo : IColaCorreo
 
         if (destinatario.Length > LargoMaximoDestinatario)
             return (null, ResultadoEncolar.Rechazado("El destinatario es demasiado largo."));
+
+        // H-06 (RD-07): la misma regla del registro de usuarios. Un destinatario inválido nunca entra a la cola,
+        // así no se cuenta como enviado ni gasta intentos.
+        if (!ValidadorCorreo.Validar(destinatario).Valido)
+            return (null, ResultadoEncolar.Rechazado("El destinatario no es una dirección de correo válida."));
         if (asunto.Length > LargoMaximoAsunto)
             return (null, ResultadoEncolar.Rechazado("El asunto es demasiado largo."));
 

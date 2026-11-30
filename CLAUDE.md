@@ -57,6 +57,8 @@ No necesita variables de entorno ni la aplicación levantada. Las peticiones man
   con un solo espacio). Un criterio que diga «una sola fila» define antes cuándo dos valores son el mismo.
 - Un error de configuración SMTP (variable faltante o mal escrita, credenciales rechazadas) no gasta intentos
   de los correos (H-05): se marca con `ErrorEnvioCorreo.EsDeConfiguracion`. Solo un fallo del envío los gasta.
+- Una regla de validación se aplica en la pieza que recibe el dato, no solo en la pantalla que lo pide (H-06:
+  `ColaCorreo` valida el destinatario con `ValidadorCorreo`, igual que el registro).
 
 ## Restricciones: lo que el agente no puede hacer
 - **Nunca leer, imprimir, copiar ni modificar `.env` ni `.env.cmd`.**

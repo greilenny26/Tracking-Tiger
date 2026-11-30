@@ -69,6 +69,7 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | C-08 | RF-NOT-11 | Un usuario Estándar | consulta `GET /api/correos` | responde 403 |
 | C-09 | RF-NOT-12 | Un correo Pendiente y el servidor encendido | se ejecuta el procesador dos veces seguidas | se envía exactamente una vez |
 | C-10 | RF-NOT-13 | El repositorio y su historial | se buscan credenciales SMTP | no aparece ninguna; solo se leen de variables de entorno |
+| C-11 | RD-07 | Un destinatario sin @, con @ al final, solo con @ o con dos direcciones (H-06) | se encola un correo | se rechaza con un mensaje y no se crea ningún correo en la cola |
 
 ## Reportes
 
