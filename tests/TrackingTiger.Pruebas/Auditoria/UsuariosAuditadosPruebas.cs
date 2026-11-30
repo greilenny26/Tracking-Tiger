@@ -74,4 +74,25 @@ public sealed class UsuariosAuditadosPruebas : IDisposable
         Assert.Equal(EstadoDesactivacion.Desactivado, yaDesactivado.Estado);
         Assert.Empty(await _base.Contexto.RegistrosAuditoria.ToListAsync());
     }
+
+    // A-09d (RF-AUD-04): otra petición hizo el mismo cambio entre la lectura y el guardado. La otra petición se
+    // simula con BaseEnMemoria.Simultaneo; su registro no existe aquí, así que este no debe crear ninguno.
+    [Fact]
+    public async Task CambioSimultaneoDelMismoUsuario_NoDejaUnSegundoRegistroConUnValorAnteriorFalso()
+    {
+        // Preparar
+        var admin = await _base.CrearAdministradorAsync("admin");
+        var ana = await _base.CrearEstandarAsync("ana");
+        var luis = await _base.CrearEstandarAsync("luis");
+        _base.Contexto.ChangeTracker.Clear();
+
+        // Actuar
+        _base.Simultaneo.Programar(c => c.Database.ExecuteSqlAsync($"UPDATE Usuarios SET Rol = 'Administrador' WHERE Id = {ana}"));
+        await _usuarios.CambiarRolAsync(ana, "Administrador", admin);
+        _base.Simultaneo.Programar(c => c.Database.ExecuteSqlAsync($"UPDATE Usuarios SET Activo = 0, Desactivado = 1 WHERE Id = {luis}"));
+        await _usuarios.DesactivarAsync(luis, admin);
+
+        // Verificar
+        Assert.Empty(await _base.Contexto.RegistrosAuditoria.ToListAsync());
+    }
 }
