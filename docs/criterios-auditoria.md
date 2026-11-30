@@ -10,6 +10,11 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 - **Misma operación:** el registro se guarda junto con el cambio que audita. Si la operación se rechaza,
   no se guarda ningún registro; si el registro no se puede guardar, el cambio tampoco se guarda.
 - **Nunca se guardan** contraseñas, hashes, códigos de recuperación ni tokens (RF-AUD-05).
+- **Sin cambio no hay registro (Asignación 4):** repetir una operación que no cambia nada (el mismo rol, desactivar a
+  alguien ya desactivado, reactivar a alguien activo) responde éxito sin guardar ni auditar. Un registro siempre
+  tiene un valor anterior distinto del nuevo.
+- **Peticiones simultáneas (Asignación 4):** si dos peticiones cambian el mismo usuario o documento a la vez, solo
+  una guarda su cambio y su registro; la otra se repite con el estado nuevo (como en la Asignación 3).
 - **Qué se audita:**
 
 | Acción | Entidad | Usuario que actuó | Valor anterior | Valor nuevo |
@@ -22,6 +27,8 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | `RestablecerContrasena` | `Usuario` | El propio usuario | `Iniciado por: Usuario` | `Contraseña reemplazada` |
 | `ForzarRestablecimiento` | `Usuario` | El Administrador | `Iniciado por: Administrador` | `Restablecimiento obligatorio` |
 | `CambiarContrasenaPropia` | `Usuario` | El propio usuario | `Iniciado por: Usuario` | `Contraseña reemplazada` |
+| `DesactivarUsuario` | `Usuario` | El Administrador | `Activo` | `Desactivado` |
+| `ReactivarUsuario` | `Usuario` | El Administrador | `Desactivado` | `Activo` |
 
 - **Operación nueva** (exige sesión; sin ella responde 401):
 
@@ -45,6 +52,10 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | A-07 | RF-AUD-03 | Un documento ajeno, o una subida rechazada | se intenta la operación | se rechaza y no se crea ningún registro |
 | A-08 | RF-AUD-04 | Un usuario Estándar | un Administrador lo cambia a Administrador | hay un registro `CambiarRol` con `Estándar` → `Administrador` |
 | A-09 | RF-AUD-04 | Un cambio de rol rechazado (Estándar que lo intenta, o el Administrador sobre sí mismo) | se intenta | no se crea ningún registro |
+| A-09a | RF-AUD-04, RF-CA-20 | Un usuario activo | un Administrador lo desactiva | hay un registro `DesactivarUsuario` con el id del Administrador, el id del usuario y `Activo` → `Desactivado` |
+| A-09b | RF-AUD-04, RF-CA-20 | Un usuario desactivado | un Administrador lo reactiva | hay un registro `ReactivarUsuario` con el id del Administrador, el id del usuario y `Desactivado` → `Activo` |
+| A-09c | RF-AUD-04 | Un usuario que ya tiene el rol pedido, o que ya está desactivado o activo | se repite la operación | responde éxito, nada cambia y no se crea ningún registro |
+| A-09d | RF-AUD-03, RF-AUD-04 | Dos peticiones simultáneas cambian el rol del mismo usuario, lo desactivan o eliminan el mismo documento | se completan | queda un solo registro, con el valor anterior real |
 | A-10 | RF-AUD-05 | Un código de recuperación válido | el usuario restablece su contraseña | hay un registro `RestablecerContrasena` con el id del usuario como quien actuó e `Iniciado por: Usuario` |
 | A-11 | RF-AUD-05 | Un usuario | un Administrador fuerza su restablecimiento | hay un registro `ForzarRestablecimiento` con el id del Administrador e `Iniciado por: Administrador` |
 | A-12 | RF-AUD-05 | Un código usado o vencido | se intenta restablecer | se rechaza y no se crea ningún registro |
@@ -66,9 +77,11 @@ Escritos antes de delegar. El trabajo del agente se acepta solo si cada criterio
 | A-18 | RF-AUD-07 | Registros en dos días distintos | un Administrador filtra con un rango por cada día | cada respuesta incluye solo los registros de su día; uno a las 23:59:59 UTC del día `hasta` está incluido |
 | A-19 | RF-AUD-07 | Los tres filtros juntos | un Administrador consulta | se aplican todos a la vez |
 | A-20 | RF-AUD-07 | Un usuario Estándar | consulta `GET /api/auditoria` | responde 403, aunque pida solo sus propios registros |
+| A-20a | RF-AUD-07, RD-06 | Un usuario Estándar con sesión | el filtro de autorización evalúa `GET /api/auditoria` construida a mano | responde 403 sin llegar a la consulta |
 | A-21 | RF-AUD-07 | Ninguna sesión | consulta `GET /api/auditoria` | responde 401 |
 | A-22 | RF-AUD-07 | Una fecha mal formada, `desde` posterior a `hasta`, una entidad no válida o un `usuarioId` que no es número | se consulta | responde 400 con un mensaje claro |
 | A-23 | RF-AUD-07 | Un filtro sin resultados | se consulta | responde 200 con una lista vacía |
+| A-24 | RD-09 | Registros de auditoría guardados | se ejecuta `docker compose down` (sin `-v`) y se vuelve a levantar | los registros siguen ahí, iguales |
 
 ## Reglas que aplican a todo
 
