@@ -4,7 +4,7 @@ using Tracking_Tiger.Core.Auditoria;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Documentos.Dominio;
-using Tracking_Tiger.Core.Notificaciones;
+using Tracking_Tiger.Core.Notificaciones.Dominio;
 using Tracking_Tiger.Core.Permisos;
 
 namespace Tracking_Tiger.Core.Persistencia;

@@ -2,8 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
+using Tracking_Tiger.Core.Notificaciones.Aplicacion;
 
-namespace Tracking_Tiger.Core.Notificaciones;
+namespace Tracking_Tiger.Core.Notificaciones.Api;
 
 // Endpoints de Notificaciones. Solo traducen HTTP ↔ servicio (RD-02).
 // Quién puede ejecutar cada acción se declara en CatalogoOperaciones (RF-CA-05, RD-06), nunca aquí.

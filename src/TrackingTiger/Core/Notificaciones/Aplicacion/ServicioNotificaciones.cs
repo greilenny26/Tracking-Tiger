@@ -2,9 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Tracking_Tiger.Core.Comun;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo.Aplicacion;
+using Tracking_Tiger.Core.Notificaciones.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 
-namespace Tracking_Tiger.Core.Notificaciones;
+namespace Tracking_Tiger.Core.Notificaciones.Aplicacion;
 
 // Lógica de Notificaciones (RD-02). Los demás módulos le dicen a quién avisar y qué decir;
 // este servicio entrega por los dos canales (RF-NOT-06). Los ids de usuario de las consultas

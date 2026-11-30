@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Notificaciones;
+namespace Tracking_Tiger.Core.Notificaciones.Dominio;
 
 // Pieza 4 del Core: aviso que su destinatario ve dentro del sistema (RF-NOT-04, RF-NOT-06).
 // Todas las fechas están en UTC (RD-11).

@@ -5,7 +5,7 @@ using Tracking_Tiger.Core.Comun;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo.Aplicacion;
-using Tracking_Tiger.Core.Notificaciones;
+using Tracking_Tiger.Core.Notificaciones.Aplicacion;
 using Tracking_Tiger.Core.Persistencia;
 
 namespace Tracking_Tiger.Core.Permisos;
