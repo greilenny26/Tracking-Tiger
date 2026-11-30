@@ -1,4 +1,4 @@
-namespace Tracking_Tiger.Core.Auditoria;
+namespace Tracking_Tiger.Core.Auditoria.Dominio;
 
 // Pieza 6 del Core: constancia de quién hizo qué, sobre qué y cuándo (RF-AUD-01).
 // Solo se crea con Crear y no tiene ningún método que la cambie (RF-AUD-06). Fechas en UTC (RD-11).

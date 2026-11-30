@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Tracking_Tiger.Core.Auditoria;
+using Tracking_Tiger.Core.Auditoria.Dominio;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
 using Tracking_Tiger.Core.Correo.Dominio;
 using Tracking_Tiger.Core.Documentos.Dominio;

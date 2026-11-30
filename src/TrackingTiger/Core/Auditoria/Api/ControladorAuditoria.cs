@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Tracking_Tiger.Core.Auditoria.Aplicacion;
 using Tracking_Tiger.Core.ControlAcceso.Api;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 
-namespace Tracking_Tiger.Core.Auditoria;
+namespace Tracking_Tiger.Core.Auditoria.Api;
 
 // Endpoint de auditoría. Solo traduce HTTP ↔ servicio (RD-02). Solo tiene GET: no existe ninguna
 // operación para editar ni borrar registros (RF-AUD-06). Solo el Administrador (CatalogoOperaciones).

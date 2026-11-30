@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Tracking_Tiger.Core.Auditoria.Dominio;
 using Tracking_Tiger.Core.Persistencia;
 using Tracking_Tiger.Core.Reportes.Aplicacion;
 
-namespace Tracking_Tiger.Core.Auditoria;
+namespace Tracking_Tiger.Core.Auditoria.Aplicacion;
 
 // RF-AUD-07: consulta de la auditoría filtrable por usuario, entidad y rango de fechas.
 // Solo lee: la pieza no tiene ninguna operación para editar ni borrar registros (RF-AUD-06).

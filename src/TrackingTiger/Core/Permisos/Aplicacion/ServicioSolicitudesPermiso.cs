@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Tracking_Tiger.Core.Auditoria;
+using Tracking_Tiger.Core.Auditoria.Dominio;
 using Tracking_Tiger.Core.Comun;
 using Tracking_Tiger.Core.ControlAcceso.Aplicacion;
 using Tracking_Tiger.Core.ControlAcceso.Dominio;
