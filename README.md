@@ -23,7 +23,7 @@ Con la aplicación levantada, abrir **http://localhost:5000/**: una página para
 ```
 git clone https://github.com/greilenny26/Tracking-Tiger.git
 cd Tracking-Tiger
-git checkout practica-5
+git checkout proyecto-final
 ```
 
 ## Contenedor
